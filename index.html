@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Календарь">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23f4c2c2'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Cpath d='M28.62 16 40.1 35.88 M19.38 16 H42.34 M14.76 24 26.24 4.12 M19.38 32 7.9 12.12 M28.62 32 H5.66 M33.24 24 21.76 43.88'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%238a3044'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Cpath d='M28.62 16 40.1 35.88 M19.38 16 H42.34 M14.76 24 26.24 4.12 M19.38 32 7.9 12.12 M28.62 32 H5.66 M33.24 24 21.76 43.88'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -25,26 +25,30 @@
   --ink:#3d3d3d;
   --ink-soft:#7a7a7a;
   --ink-faint:#a8a8a8;
-  
+
+  --wine:#8a3044;
+  --wine-deep:#6b2434;
   --rose:#f4c2c2;
   --rose-deep:#e8a5a5;
-  --lavender:#c9b1ff;
-  --lavender-deep:#b094f0;
   --mint:#b5ead7;
   --mint-deep:#8fd4b8;
   --peach:#ffdac1;
   --peach-deep:#f5c4a8;
   --cream:#fff4e6;
-  
+
   --status-booked:#ffdac1;
-  --status-booked-text:#c4956a;
+  --status-booked-text:#b07d4f;
   --status-confirmed:#b5ead7;
-  --status-confirmed-text:#6a9a7f;
-  --status-done:#c9b1ff;
-  --status-done-text:#7a6a9a;
+  --status-confirmed-text:#5f8f74;
+  --status-done:#ecd3d8;
+  --status-done-text:#8a3044;
   --status-cancelled:#f4c2c2;
-  --status-cancelled-text:#9a6a6a;
-  
+  --status-cancelled-text:#9a5a5a;
+
+  /* значения по умолчанию для статусных переменных */
+  --sc:#f6e7ea;
+  --sc-text:#8a3044;
+
   --disp:'Playfair Display',Georgia,serif;
   --body:'Inter',-apple-system,'SF Pro Text',system-ui,sans-serif;
 }
@@ -59,7 +63,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
 button{font-family:var(--body);color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation}
 input,textarea{font-family:var(--body)}
-:focus-visible{outline:2px solid var(--lavender);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:2px solid var(--wine);outline-offset:2px;border-radius:8px}
 
 .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
   padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
@@ -75,7 +79,7 @@ input,textarea{font-family:var(--body)}
 .sync-pill .sdot{width:6px;height:6px;border-radius:50%;background:var(--ink-faint);flex:none}
 .sync-pill.ok .sdot{background:var(--mint-deep)}
 .sync-pill.ok{color:var(--status-confirmed-text);border-color:var(--mint)}
-.sync-pill.syncing .sdot{background:var(--lavender-deep);animation:blink 1s ease-in-out infinite}
+.sync-pill.syncing .sdot{background:var(--wine);animation:blink 1s ease-in-out infinite}
 .sync-pill.error .sdot{background:var(--rose-deep)}
 .sync-pill.error{color:var(--status-cancelled-text);border-color:var(--rose)}
 .sync-pill svg{width:12px;height:12px;stroke:var(--ink-faint)}
@@ -90,14 +94,14 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 .mbtn{width:36px;height:36px;flex:none;border-radius:12px;border:1px solid var(--line);
   background:var(--surface);display:grid;place-items:center;transition:all .2s}
 .mbtn svg{width:16px;height:16px;stroke:var(--ink-soft)}
-.mbtn:hover{border-color:var(--lavender);background:var(--surface-soft)}
+.mbtn:hover{border-color:var(--wine);background:var(--surface-soft)}
 .mbtn:active{transform:scale(.92)}
 .month-title{flex:1;text-align:center;min-width:0}
 .month-title h1{font-family:var(--disp);font-weight:600;font-size:24px;color:var(--ink);line-height:1.2}
 .month-title span{font-size:11px;font-weight:600;color:var(--ink-faint);letter-spacing:.05em}
 .today-btn{flex:none;padding:8px 14px;border-radius:12px;border:1px solid var(--line);
   background:var(--surface);font-size:11px;font-weight:600;color:var(--ink-soft);transition:all .2s}
-.today-btn:hover{border-color:var(--lavender);color:var(--ink)}
+.today-btn:hover{border-color:var(--wine);color:var(--wine-deep)}
 .today-btn:active{transform:scale(.94)}
 
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
@@ -119,8 +123,8 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 .day.cur .dnum{color:var(--ink)}
 .day.has{background:var(--cream)}
 .day.other{opacity:.35}
-.day.today .dnum{background:var(--lavender);color:#fff;font-weight:700}
-.day.selected{border-color:var(--lavender);background:rgba(201,177,255,.08)}
+.day.today .dnum{background:var(--wine);color:#fff;font-weight:700}
+.day.selected{border-color:var(--wine);background:rgba(138,48,68,.06)}
 .chip{display:flex;align-items:center;gap:2px;width:100%;min-width:0;padding:1px 3px;border-radius:4px;
   background:var(--sc);font-size:8px;font-weight:600;color:var(--sc-text);line-height:1.3}
 .chip i{width:3px;height:3px;border-radius:50%;background:var(--sc-text);flex:none}
@@ -130,10 +134,6 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 .legend span{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--ink-faint)}
 .legend i{width:6px;height:6px;border-radius:50%;background:var(--sc)}
 
-.demo-banner{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:12px;
-  background:var(--cream);border:1px solid var(--peach);font-size:11.5px;color:var(--status-booked-text)}
-.demo-banner p{flex:1}
-.demo-banner button{font-size:11px;font-weight:700;color:var(--status-booked-text);text-decoration:underline;flex:none}
 .list-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
 .list-head h2{font-family:var(--disp);font-weight:600;font-size:18px;color:var(--ink)}
 .list-head span{font-size:11px;font-weight:600;color:var(--ink-faint)}
@@ -142,14 +142,14 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 #searchInput{width:100%;padding:10px 36px 10px 36px;border-radius:12px;border:1px solid var(--line);
   background:var(--surface);color:var(--ink);font-size:15px;transition:all .2s}
 #searchInput::placeholder{color:var(--ink-faint)}
-#searchInput:focus{outline:none;border-color:var(--lavender);box-shadow:0 0 0 3px rgba(201,177,255,.15)}
+#searchInput:focus{outline:none;border-color:var(--wine);box-shadow:0 0 0 3px rgba(138,48,68,.12)}
 #searchClear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
 #searchClear svg{width:12px;height:12px;stroke:var(--ink-soft)}
 .filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .fchip{flex:none;padding:6px 12px;border-radius:16px;border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--ink-soft);
-  display:flex;align-items:center;gap:5px;transition:all .15s}
+  display:flex;align-items:center;gap:5px;transition:all .15s;background:var(--surface)}
 .fchip i{width:5px;height:5px;border-radius:50%;background:var(--sc);flex:none}
-.fchip.active{border-color:var(--sc);background:var(--sc);color:var(--sc-text)}
+.fchip.active{border-color:var(--sc-text);background:var(--sc);color:var(--sc-text)}
 .ev-card{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;
   background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;
   padding:10px 10px 10px 13px;margin-bottom:8px;overflow:hidden;transition:all .15s}
@@ -170,7 +170,6 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 .ev-card.cancelled{opacity:.5}
 .ev-card.cancelled .ev-title{text-decoration:line-through}
 .ev-card.past{opacity:.6}
-.demo-tag{font-size:8px;font-weight:700;color:var(--status-booked-text);border:1px solid var(--peach);padding:1px 4px;border-radius:4px;flex:none}
 .past-toggle{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;padding:10px;margin:2px 0 10px;
   border-radius:12px;border:1px dashed var(--line);font-size:11.5px;font-weight:600;color:var(--ink-faint)}
 .past-toggle svg{width:12px;height:12px;stroke:var(--ink-faint);transition:transform .2s}
@@ -181,10 +180,10 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 .empty p{font-size:12px}
 
 .fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;width:54px;height:54px;border-radius:50%;
-  background:var(--lavender);display:grid;place-items:center;
-  box-shadow:0 6px 20px rgba(201,177,255,.4);transition:all .15s}
+  background:var(--wine);display:grid;place-items:center;
+  box-shadow:0 6px 20px rgba(138,48,68,.35);transition:all .15s}
 .fab svg{width:22px;height:22px;stroke:#fff;stroke-width:2.5}
-.fab:hover{background:var(--lavender-deep);transform:scale(1.05)}
+.fab:hover{background:var(--wine-deep);transform:scale(1.05)}
 .fab:active{transform:scale(.9)}
 
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(61,61,61,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
@@ -207,16 +206,16 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
 .field label{font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:.03em}
-.field label.req::after{content:' *';color:var(--rose-deep)}
+.field label.req::after{content:' *';color:var(--wine)}
 .field input,.field textarea{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);
   background:var(--surface);color:var(--ink);font-size:16px;transition:all .2s;appearance:none;-webkit-appearance:none}
-.field input:focus,.field textarea:focus{outline:none;border-color:var(--lavender);box-shadow:0 0 0 3px rgba(201,177,255,.15)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--wine);box-shadow:0 0 0 3px rgba(138,48,68,.12)}
 .field input::placeholder,.field textarea::placeholder{color:var(--ink-faint)}
 .field input[type=date],.field input[type=time]{min-height:44px}
 .field input::-webkit-date-and-time-value{text-align:left}
 .field textarea{min-height:90px;resize:vertical;line-height:1.5}
-.field .err{display:none;font-size:10.5px;font-weight:600;color:var(--rose-deep)}
-.field.invalid input{border-color:var(--rose-deep);box-shadow:0 0 0 3px rgba(244,194,194,.2)}
+.field .err{display:none;font-size:10.5px;font-weight:600;color:var(--wine)}
+.field.invalid input{border-color:var(--rose-deep);box-shadow:0 0 0 3px rgba(244,194,194,.25)}
 .field.invalid .err{display:block}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .date-hint{font-size:11px;color:var(--ink-soft);margin:-4px 0 12px}
@@ -227,17 +226,16 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 .seg button{display:flex;align-items:center;gap:7px;padding:10px 11px;border-radius:10px;border:1px solid var(--line);
   font-size:12px;font-weight:600;color:var(--ink-soft);transition:all .15s;text-align:left;background:var(--surface)}
 .seg button i{width:7px;height:7px;border-radius:50%;background:var(--sc);flex:none}
-.seg button.active{border-color:var(--sc);background:var(--sc);color:var(--sc-text)}
+.seg button.active{border-color:var(--sc-text);background:var(--sc);color:var(--sc-text)}
 .btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px;border-radius:12px;
   font-size:14px;font-weight:700;transition:all .15s}
 .btn:active{transform:scale(.97)}
-.btn.primary{background:var(--lavender);color:#fff}
-.btn.primary:hover{background:var(--lavender-deep)}
+.btn.primary{background:var(--wine);color:#fff}
+.btn.primary:hover{background:var(--wine-deep)}
 .btn.ghost{border:1px solid var(--line);color:var(--ink-soft);background:var(--surface)}
-.btn.ghost:hover{border-color:var(--lavender);color:var(--ink)}
-.btn.gold-ghost{border:1px solid var(--line);color:var(--ink-soft);background:var(--surface)}
+.btn.ghost:hover{border-color:var(--wine);color:var(--ink)}
 .btn.danger-ghost{border:1px solid var(--rose);color:var(--status-cancelled-text);font-size:12.5px;padding:11px;background:var(--surface)}
-.btn.danger-ghost.armed{background:var(--rose);color:#fff;border-color:var(--rose)}
+.btn.danger-ghost.armed{background:var(--rose-deep);color:#fff;border-color:var(--rose-deep)}
 .btn:disabled{opacity:.5;pointer-events:none}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .save-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:4px}
@@ -253,7 +251,7 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 .sync-card .sdot{width:9px;height:9px;border-radius:50%;margin-top:3px;flex:none;background:var(--ink-faint)}
 .sync-card.ok .sdot{background:var(--mint-deep)}
 .sync-card.error .sdot{background:var(--rose-deep)}
-.sync-card.syncing .sdot{background:var(--lavender-deep);animation:blink 1s infinite}
+.sync-card.syncing .sdot{background:var(--wine);animation:blink 1s infinite}
 .sync-card b{display:block;font-size:13px;margin-bottom:2px;color:var(--ink)}
 .sync-card p{font-size:11px;color:var(--ink-faint);word-break:break-all}
 .cfg-error{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--rose);border:1px solid var(--rose-deep);
@@ -268,7 +266,7 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
   background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
   font-size:12.5px;font-weight:600;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.08);opacity:0;transition:all .2s}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast button{color:var(--lavender-deep);font-weight:700;font-size:12.5px;text-decoration:underline;flex:none}
+.toast button{color:var(--wine-deep);font-weight:700;font-size:12.5px;text-decoration:underline;flex:none}
 
 @media(min-width:960px){
   main{max-width:1080px;display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
@@ -288,7 +286,7 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
       <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#c9b1ff"/><stop offset="1" stop-color="#f4c2c2"/>
+        <stop offset="0" stop-color="#8a3044"/><stop offset="1" stop-color="#e8a5a5"/>
       </linearGradient></defs>
       <g stroke="url(#ag)"><circle cx="12" cy="12" r="10"/>
       <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/></g>
@@ -324,10 +322,6 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
   </div>
 
   <div class="col-right fx fx4">
-    <div class="demo-banner" id="demoBanner" hidden>
-      <p>Это примеры съёмок — нажмите на любую, чтобы посмотреть. Добавьте свои кнопкой ＋.</p>
-      <button data-action="remove-demos">Убрать</button>
-    </div>
     <div class="list-head"><h2>Съёмки</h2><span id="listCount"></span></div>
     <div class="search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -376,8 +370,15 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
 
 <script>
 'use strict';
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
+/* ============================================================
+   ПОСТОЯННАЯ ПРИВЯЗКА К БАЗЕ ДАННЫХ
+   Впишите сюда ваши Project URL и публичный ключ один раз —
+   тогда подключение зашито в сам файл и работает везде:
+   в Safari, с иконки «Домой», на любом устройстве.
+   (Можно не вписывать и подключаться через кнопку «Локально».)
+   ============================================================ */
+const SUPABASE_URL = 'https://msfxwmexnjlrbppsdwlv.supabase.co';      // например: 'https://msfxwmexnjlrbppsdwlv.supabase.co'
+const SUPABASE_ANON_KEY = 'sb_publishable_LTZ59b0V_OzzuTPhifendQ_-XvFb_xc'; // например: 'sb_publishable_…' или 'eyJ…'
 
 const SQL_TEXT = `create table public.shoots (
   id uuid primary key default gen_random_uuid(),
@@ -399,6 +400,7 @@ create policy "anon insert" on public.shoots for insert to anon with check (true
 create policy "anon update" on public.shoots for update to anon using (true) with check (true);
 create policy "anon delete" on public.shoots for delete to anon using (true);`;
 
+/* ---------- утилиты ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
@@ -415,15 +417,27 @@ const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','и�
 const WD_SHORT = ['пн','вт','ср','чт','пт','сб','вс'];
 const WD_FULL = ['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
 const STATUS = {
-  booked:{label:'Бронь', cls:'s-booked'},
-  confirmed:{label:'Подтверждена', cls:'s-confirmed'},
-  done:{label:'Отснята', cls:'s-done'},
-  cancelled:{label:'Отменена', cls:'s-cancelled'}
+  booked:{label:'Бронь'},
+  confirmed:{label:'Подтверждена'},
+  done:{label:'Отснята'},
+  cancelled:{label:'Отменена'}
 };
 const fmtLong = s => { const d = parseISO(s); return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`; };
 const wd = s => WD_FULL[(parseISO(s).getDay()+6)%7];
 
-const LS = { ev:'photocal.events.v1', del:'photocal.deletes.v1', cfg:'photocal.cfg.v1', seeded:'photocal.seeded.v1' };
+/* ---------- хранилище + миграция со старых ключей ---------- */
+const LS = { ev:'photocal.events.v1', del:'photocal.deletes.v1', cfg:'photocal.cfg.v1' };
+(function migrate(){
+  const old = { 'photocal.events.v1':'wedcal.events.v1', 'photocal.deletes.v1':'wedcal.deletes.v1', 'photocal.cfg.v1':'wedcal.cfg.v1' };
+  try{
+    for (const nk in old){
+      if (localStorage.getItem(nk) === null){
+        const ov = localStorage.getItem(old[nk]);
+        if (ov !== null) localStorage.setItem(nk, ov);
+      }
+    }
+  }catch(e){}
+})();
 function load(key, fb){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
 function save(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
 let events = load(LS.ev, []);
@@ -432,27 +446,10 @@ let cfg = load(LS.cfg, null) || (SUPABASE_URL && SUPABASE_ANON_KEY ? {url:SUPABA
 function persist(){ save(LS.ev, events); save(LS.del, tombstones); }
 function persistCfg(){ save(LS.cfg, cfg); }
 
-function seedDemos(){
-  if (load(LS.seeded, false) || events.length) return;
-  const rel = n => { const t = new Date(); t.setDate(t.getDate()+n); return iso(t.getFullYear(), t.getMonth(), t.getDate()); };
-  const mk = (n, o) => ({ id:uid(), date:rel(n), time:'', city:'', registry:'', banquet:'', couple:'', contact:'', details:'',
-    status:'booked', demo:true, dirty:false, updatedAt:Date.now(), ...o });
-  events = [
-    mk(-8, {status:'done', time:'13:00', city:'Москва', couple:'Ирина и Павел', registry:'Грибоедовский ЗАГС',
-      banquet:'Ресторан «Турандот»', contact:'@irina_p', details:'Отснято. Отдать 250 фото, альбом 30×30 в работе.'}),
-    mk(4, {status:'confirmed', time:'15:30', city:'Москва', couple:'Аня и Максим', registry:'Дворец бракосочетания №1',
-      banquet:'Loft Hall «Депо»', contact:'+7 916 240-11-22', details:'Сборы у невесты с 12:00, первый танец 19:00. Просили больше репортажа.'}),
-    mk(11, {status:'booked', time:'14:00', city:'Санкт-Петербург', couple:'Ксения и Артём', registry:'ЗАГС Адмиралтейского района',
-      banquet:'Зал «Панорама»', contact:'@ksenia_art', details:'Аванс получен. Уточнить тайминг церемонии и список гостей.'}),
-    mk(18, {status:'confirmed', time:'16:00', city:'Красногорск', couple:'Мария и Денис', registry:'Выездная, парк «Ивановские пруды»',
-      banquet:'Усадьба «Знаменское»', contact:'+7 925 310-45-67', details:'Регистрация на закате, съёмка с дрона согласована.'}),
-    mk(26, {status:'booked', time:'12:30', city:'Сочи', couple:'Елена и Георгий', registry:'ЗАГС Центрального района',
-      banquet:'Ресторан «Баркас»', contact:'@elena.geo', details:'Горы + море. Перелёт накануне, снять сборы в отеле.'})
-  ];
-  save(LS.seeded, true); persist();
-}
-seedDemos();
+/* очистка от старых демо-примеров (больше они не создаются) */
+if (events.some(e => e.demo)){ events = events.filter(e => !e.demo); persist(); }
 
+/* ---------- состояние UI ---------- */
 const now0 = new Date();
 let view = { y: now0.getFullYear(), m: now0.getMonth() };
 let selectedDate = null, filterStatus = 'all', searchQ = '', showPast = false;
@@ -460,6 +457,7 @@ let sheetMode = null, editingId = null, formStatus = 'booked';
 let syncState = 'idle', syncError = '', lastSyncAt = 0, syncing = false, pendingAgain = false, syncTimer = null;
 let scrollLockY = 0, closeTimer = null, toastTimer = null, armTimer = null;
 
+/* ---------- Supabase REST ---------- */
 async function api(method, path, body, extra){
   const headers = { apikey: cfg.key, 'Content-Type':'application/json', ...(extra||{}) };
   if (cfg.key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + cfg.key;
@@ -473,7 +471,7 @@ const toServer = e => ({ id:e.id, date:e.date, time:e.time||null, city:e.city||'
   couple:e.couple||'', contact:e.contact||'', details:e.details||'', status:e.status, updated_at:new Date(e.updatedAt).toISOString() });
 const fromServer = r => ({ id:r.id, date:r.date, time:r.time||'', city:r.city||'', registry:r.registry||'', banquet:r.banquet||'',
   couple:r.couple||'', contact:r.contact||'', details:r.details||'', status: STATUS[r.status] ? r.status : 'booked',
-  updatedAt: Date.parse(r.updated_at)||Date.now(), dirty:false, demo:false });
+  updatedAt: Date.parse(r.updated_at)||Date.now(), dirty:false });
 
 function setSyncState(s, err){ syncState = s; syncError = err||''; renderSyncPill(); }
 function queueSync(){ if(!cfg) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); }
@@ -487,7 +485,7 @@ async function syncNow(){
       await api('DELETE', `shoots?id=eq.${t.id}`);
       tombstones = tombstones.filter(x => x.id !== t.id);
     }
-    const dirty = events.filter(e => e.dirty && !e.demo);
+    const dirty = events.filter(e => e.dirty);
     if (dirty.length){
       await api('POST', 'shoots', dirty.map(toServer), { Prefer:'resolution=merge-duplicates' });
       dirty.forEach(e => e.dirty = false);
@@ -515,13 +513,14 @@ function mergeServer(rows){
     if (!loc) events.push(inc);
     else if (inc.updatedAt > loc.updatedAt) Object.assign(loc, inc);
   }
-  events = events.filter(e => e.demo || e.dirty || serverIds.has(e.id));
+  events = events.filter(e => e.dirty || serverIds.has(e.id));
 }
 
+/* ---------- мутации ---------- */
 function upsertEvent(data, id){
   let ev = id ? events.find(e => e.id === id) : null;
-  if (ev) Object.assign(ev, data, { demo:false, dirty:true, updatedAt:Date.now() });
-  else { ev = { id:uid(), ...data, demo:false, dirty:true, updatedAt:Date.now() }; events.push(ev); }
+  if (ev) Object.assign(ev, data, { dirty:true, updatedAt:Date.now() });
+  else { ev = { id:uid(), ...data, dirty:true, updatedAt:Date.now() }; events.push(ev); }
   persist(); queueSync();
   return ev;
 }
@@ -530,15 +529,17 @@ function deleteEvent(id){
   if (i < 0) return;
   const ev = events[i];
   events.splice(i,1);
-  if (!ev.demo){ tombstones = tombstones.filter(t => t.id !== id); tombstones.push({ id, at:Date.now() }); }
+  tombstones = tombstones.filter(t => t.id !== id);
+  tombstones.push({ id, at:Date.now() });
   persist(); renderAll(); queueSync();
   showToast('Съёмка удалена', { label:'Вернуть', duration:6000, onAction(){
-    events.push({ ...ev, dirty: !ev.demo, updatedAt:Date.now() });
+    events.push({ ...ev, dirty:true, updatedAt:Date.now() });
     tombstones = tombstones.filter(t => t.id !== id);
     persist(); renderAll(); queueSync(); showToast('Съёмка восстановлена ✓');
   }});
 }
 
+/* ---------- рендер ---------- */
 function byDateMap(){
   const m = {};
   for (const e of events) (m[e.date] = m[e.date] || []).push(e);
@@ -590,11 +591,11 @@ function evCard(e, past){
   const d = parseISO(e.date);
   const st = STATUS[e.status];
   const venue = [e.registry && 'ЗАГС: '+e.registry, e.banquet && 'Банкет: '+e.banquet].filter(Boolean).join(' · ');
-  return `<button type="button" class="ev-card" style="--sc:var(--status-${e.status});--sc-text:var(--status-${e.status}-text)${e.status==='cancelled'?' cancelled':''}${past?' past':''}" data-action="edit-event" data-id="${e.id}">
+  const cls = 'ev-card' + (e.status==='cancelled' ? ' cancelled' : '') + (past ? ' past' : '');
+  return `<button type="button" class="${cls}" style="--sc:var(--status-${e.status});--sc-text:var(--status-${e.status}-text)" data-action="edit-event" data-id="${e.id}">
     <span class="ev-date"><b>${d.getDate()}</b><span>${MONTHS_SHORT[d.getMonth()]}</span><em>${WD_SHORT[(d.getDay()+6)%7]}</em></span>
     <span class="ev-main">
-      <span class="ev-top"><span class="ev-title">${esc(e.couple || e.city || 'Съёмка')}</span>
-        ${e.demo?'<span class="demo-tag">пример</span>':''}<span class="ev-status">${st.label}</span></span>
+      <span class="ev-top"><span class="ev-title">${esc(e.couple || e.city || 'Съёмка')}</span><span class="ev-status">${st.label}</span></span>
       <span class="ev-sub">${esc(e.city)}${e.time?' · '+esc(e.time):''}</span>
       ${venue?`<span class="ev-venue">${esc(venue)}</span>`:''}
     </span>
@@ -639,13 +640,13 @@ function renderSyncPill(){
   p.className = 'sync-pill ' + cls;
   p.innerHTML = `<i class="sdot"></i><span>${label}</span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`;
 }
-function renderDemoBanner(){ $('#demoBanner').hidden = !events.some(e => e.demo); }
 function renderCities(){
   const set = [...new Set(events.map(e => e.city).filter(Boolean))];
   $('#citiesList').innerHTML = set.map(c => `<option value="${esc(c)}">`).join('');
 }
-function renderAll(){ renderCalendar(); renderStats(); renderLists(); renderSyncPill(); renderDemoBanner(); renderCities(); }
+function renderAll(){ renderCalendar(); renderStats(); renderLists(); renderSyncPill(); renderCities(); }
 
+/* ---------- шторка ---------- */
 const sheet = $('#sheet'), scrim = $('#scrim'), sheetBody = $('#sheetBody');
 function lockBody(){ scrollLockY = window.scrollY; const b = document.body.style;
   b.position='fixed'; b.top = -scrollLockY+'px'; b.left='0'; b.right='0'; b.width='100%'; }
@@ -702,7 +703,7 @@ function renderSheetBody(mode, payload){
       </div>
       <div class="field" id="wCity"><label class="req" for="fCity">Город</label>
         <input type="text" id="fCity" value="${esc(v.city)}" placeholder="Москва" list="citiesList" autocomplete="off"><span class="err">Укажите город</span></div>
-      <div class="field"><label for="fCouple">Имена пары</label>
+      <div class="field"><label for="fCouple">Имена пары / клиента</label>
         <input type="text" id="fCouple" value="${esc(v.couple)}" placeholder="Аня и Максим" autocomplete="off"></div>
       <div class="field"><label for="fRegistry">ЗАГС / церемония</label>
         <input type="text" id="fRegistry" value="${esc(v.registry)}" placeholder="Грибоедовский ЗАГС, 14:00" autocomplete="off"></div>
@@ -710,8 +711,8 @@ function renderSheetBody(mode, payload){
         <input type="text" id="fBanquet" value="${esc(v.banquet)}" placeholder="Ресторан «Пушкинъ»" autocomplete="off"></div>
       <div class="field"><label for="fContact">Контакт</label>
         <input type="text" id="fContact" value="${esc(v.contact)}" placeholder="+7 … / @telegram" autocomplete="off"></div>
-      <div class="field"><label for="fDetails">Детали по свадьбе</label>
-        <textarea id="fDetails" placeholder="Тайминг, сборы, первый танец, пожелания пары…">${esc(v.details)}</textarea></div>
+      <div class="field"><label for="fDetails">Детали съёмки</label>
+        <textarea id="fDetails" placeholder="Тайминг, сборы, локации, пожелания клиента…">${esc(v.details)}</textarea></div>
       <div class="save-row">
         <button type="submit" class="btn primary">${ev ? 'Сохранить изменения' : 'Добавить съёмку'}</button>
         <button type="button" class="btn ghost" data-action="close-sheet">Отмена</button>
@@ -729,11 +730,11 @@ function renderSheetBody(mode, payload){
         : `<div class="day-empty">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/></svg>
             <b>Свободный день</b><p>Отличный день для новой съёмки</p></div>`)
-      + `<button type="button" class="btn gold-ghost" data-action="add-event" data-date="${ds}">＋ Добавить съёмку на этот день</button>`;
+      + `<button type="button" class="btn ghost" data-action="add-event" data-date="${ds}">＋ Добавить съёмку на этот день</button>`;
   }
   else if (mode === 'settings'){
     title.textContent = 'Данные и синхронизация';
-    const pending = events.filter(e => e.dirty && !e.demo).length + tombstones.length;
+    const pending = events.filter(e => e.dirty).length + tombstones.length;
     let scCls='local', scTitle='Локальный режим', scText='Данные хранятся только в этом браузере. Подключите Supabase, чтобы они не потерялись и были на всех устройствах.';
     if (cfg){
       if (syncState==='error'){ scCls='error'; scTitle='Нет связи с Supabase'; scText='Изменения сохранены на устройстве и отправятся автоматически. ' + esc(syncError); }
@@ -761,7 +762,7 @@ function renderSheetBody(mode, payload){
           <button type="button" class="btn ghost" data-action="import-json">Импорт JSON</button>
         </div>
       </div>
-      <p class="hint"><b>Как подключить:</b> 1) создайте проект на supabase.com; 2) в SQL Editor выполните скрипт (кнопка выше копирует его); 3) вставьте Project URL и публичный ключ из Settings → API Keys. Ключ хранится только в этом браузере. Не используйте service_role-ключ!</p>`;
+      <p class="hint"><b>Совет:</b> чтобы привязка к базе не зависела от браузера и устройства, впишите Project URL и ключ в константы SUPABASE_URL и SUPABASE_ANON_KEY в начале скрипта файла index.html и закоммитьте его на GitHub. Ключ хранится только у вас. Не используйте service_role-ключ!</p>`;
   }
   sheetBody.scrollTop = 0;
 }
@@ -775,6 +776,7 @@ function updateDateHint(){
     : ' · <span class="free">день свободен</span>');
 }
 
+/* ---------- тост ---------- */
 function showToast(msg, opts){
   opts = opts || {};
   const t = $('#toast');
@@ -787,6 +789,7 @@ function showToast(msg, opts){
 }
 function hideToast(){ const t = $('#toast'); t.classList.remove('show'); setTimeout(() => t.hidden = true, 260); }
 
+/* ---------- навигация ---------- */
 function changeMonth(dir){
   const d = new Date(view.y, view.m + dir, 1);
   view = { y:d.getFullYear(), m:d.getMonth() };
@@ -801,6 +804,7 @@ function pulseCell(ds){
   if (c && !RM) try{ c.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:400,easing:'ease-out'}); }catch(e){}
 }
 
+/* ---------- роутер действий ---------- */
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-action]');
   if (!t) return;
@@ -838,8 +842,6 @@ document.addEventListener('click', async e => {
     case 'set-filter': filterStatus = t.dataset.status; renderLists(); break;
     case 'clear-search': $('#searchInput').value = ''; searchQ = ''; $('#searchClear').hidden = true; renderLists(); break;
     case 'toggle-past': showPast = !showPast; renderLists(); break;
-    case 'remove-demos':
-      events = events.filter(ev => !ev.demo); persist(); renderAll(); showToast('Примеры убраны — календарь готов к работе'); break;
     case 'sb-connect': {
       const url = $('#cfgUrl').value.trim().replace(/\/+$/,'');
       const key = $('#cfgKey').value.trim();
@@ -851,7 +853,7 @@ document.addEventListener('click', async e => {
       try{
         const rows = await api('GET', 'shoots?select=*&limit=10000');
         const ids = new Set(rows.map(r => r.id));
-        events.forEach(ev => { if (!ev.demo && !ids.has(ev.id)) ev.dirty = true; });
+        events.forEach(ev => { if (!ids.has(ev.id)) ev.dirty = true; });
         persistCfg(); persist();
         renderSheetBody('settings'); showToast('Supabase подключён ✓'); syncNow();
       }catch(err){
@@ -871,24 +873,24 @@ document.addEventListener('click', async e => {
         try{ const ta = document.createElement('textarea'); ta.value = SQL_TEXT; ta.style.position='fixed'; ta.style.opacity='0';
           document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(e2){}
       }
-      showToast(ok ? 'SQL скопирован — вставьте в Supabase → SQL Editor' : 'Не удалось скопировать — SQL есть в инструкции');
+      showToast(ok ? 'SQL скопирован — вставьте в Supabase → SQL Editor' : 'Не удалось скопировать');
       break;
     }
     case 'export-json': {
-      const real = events.filter(ev => !ev.demo);
-      const blob = new Blob([JSON.stringify({ app:'photocal', version:1, exportedAt:new Date().toISOString(), events:real }, null, 2)], {type:'application/json'});
+      const blob = new Blob([JSON.stringify({ app:'photocal', version:1, exportedAt:new Date().toISOString(), events }, null, 2)], {type:'application/json'});
       const aEl = document.createElement('a');
       aEl.href = URL.createObjectURL(blob);
       aEl.download = `kalendar-fotografa-${todayISO()}.json`;
       document.body.appendChild(aEl); aEl.click(); aEl.remove();
       setTimeout(() => URL.revokeObjectURL(aEl.href), 4000);
-      showToast(`Резервная копия сохранена (съёмок: ${real.length})`);
+      showToast(`Резервная копия сохранена (съёмок: ${events.length})`);
       break;
     }
     case 'import-json': $('#importFile').click(); break;
   }
 });
 
+/* ---------- сохранение формы ---------- */
 document.addEventListener('submit', e => {
   if (e.target.id !== 'eventForm') return;
   e.preventDefault();
@@ -913,12 +915,14 @@ document.addEventListener('input', e => {
   const f = e.target.closest('.field'); if (f) f.classList.remove('invalid');
 });
 
+/* ---------- поиск ---------- */
 $('#searchInput').addEventListener('input', e => {
   searchQ = e.target.value.trim().toLowerCase();
   $('#searchClear').hidden = !e.target.value;
   renderLists();
 });
 
+/* ---------- импорт ---------- */
 $('#importFile').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
@@ -932,8 +936,7 @@ $('#importFile').addEventListener('change', async e => {
       const id = r.id && /^[0-9a-f-]{36}$/i.test(r.id) ? r.id : uid();
       const inc = { id, date:r.date, time:String(r.time||''), city:String(r.city||''), registry:String(r.registry||''),
         banquet:String(r.banquet||''), couple:String(r.couple||''), contact:String(r.contact||''), details:String(r.details||''),
-        status: STATUS[r.status] ? r.status : 'booked', updatedAt:+r.updatedAt || Date.parse(r.updated_at) || Date.now(),
-        dirty:true, demo:false };
+        status: STATUS[r.status] ? r.status : 'booked', updatedAt:+r.updatedAt || Date.parse(r.updated_at) || Date.now(), dirty:true };
       tombstones = tombstones.filter(t => t.id !== id);
       const loc = events.find(x => x.id === id);
       if (!loc){ events.push(inc); n++; }
@@ -944,6 +947,7 @@ $('#importFile').addEventListener('change', async e => {
   }catch(err){ showToast('Не удалось прочитать файл резервной копии'); }
 });
 
+/* ---------- свайп месяцев (строгий порог, случайно не сработает) ---------- */
 (() => {
   const card = $('#calCard'); let ts = null;
   card.addEventListener('touchstart', e => {
@@ -957,6 +961,7 @@ $('#importFile').addEventListener('change', async e => {
   }, {passive:true});
 })();
 
+/* ---------- шторка: закрытие перетаскиванием вниз ---------- */
 (() => {
   const top = $('#sheetTop'); let drag = null;
   top.addEventListener('touchstart', e => {
@@ -991,21 +996,23 @@ $('#importFile').addEventListener('change', async e => {
   });
 })();
 
+/* ---------- клавиатура iOS: поле всегда видно ---------- */
 document.addEventListener('focusin', e => {
   const target = e.target;
-  if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+  if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'){
     setTimeout(() => {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 300);
+      fitSheet();
+      try{ target.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(err){}
+    }, 320);
   }
 });
-
 if (window.visualViewport){
   visualViewport.addEventListener('resize', fitSheet);
   visualViewport.addEventListener('scroll', fitSheet);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+/* ---------- жизненный цикл синхронизации ---------- */
 window.addEventListener('online', () => { if (cfg) queueSync(); });
 window.addEventListener('offline', () => { if (cfg) setSyncState('error','Нет сети'); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg) queueSync(); });
@@ -1014,10 +1021,11 @@ window.addEventListener('storage', e => {
   if (e.key === LS.ev || e.key === LS.del){ events = load(LS.ev, []); tombstones = load(LS.del, []); renderAll(); }
 });
 
+/* ---------- иконка для «На экран Домой» ---------- */
 try{
   const c = document.createElement('canvas'); c.width = c.height = 180;
   const x = c.getContext('2d');
-  const bgGrad = x.createLinearGradient(0,0,180,180); bgGrad.addColorStop(0,'#c9b1ff'); bgGrad.addColorStop(1,'#f4c2c2');
+  const bgGrad = x.createLinearGradient(0,0,180,180); bgGrad.addColorStop(0,'#8a3044'); bgGrad.addColorStop(1,'#e8a5a5');
   x.fillStyle = bgGrad; x.fillRect(0,0,180,180);
   x.scale(7.5,7.5);
   x.strokeStyle = '#fff'; x.lineWidth = 1.7; x.lineCap = 'round';
@@ -1028,6 +1036,7 @@ try{
   document.head.appendChild(link);
 }catch(e){}
 
+/* ---------- старт ---------- */
 renderAll();
 if (cfg) syncNow();
 </script>
