@@ -1,604 +1,1839 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Календарь съемок</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100D0B">
+<title>Календарь съёмок · свадебный фотограф</title>
 <style>
-  :root{
-    --bg:#f6f7f6; --card:#ffffff; --text:#1f2422; --muted:#8b9490;
-    --line:#e6e9e7; --accent:#3f6c5d; --accent-dark:#345a4e;
-    --accent-soft:#e9f1ee; --danger:#c0553f; --radius:14px;
-    --warning-bg:#fff3cd; --warning-text:#856404; --warning-border:#ffeeba;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    background:var(--bg); color:var(--text); line-height:1.4;
-    -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color: transparent;
-  }
-  body.modal-open{overflow:hidden;}
-  .app{max-width:960px;margin:0 auto;padding:24px 16px 64px;}
+:root{
+  --bg:#100D0B; --bg2:#161210; --surface:#1C1714; --surface2:#241E1A; --overlay:#2A221D;
+  --scrim:rgba(9,7,6,.74); --line:#3A302A; --line-soft:#2C241F;
+  --text:#F7F1E7; --dim:#CBBDA9; --muted:#9C8D7B;
+  --amber:#F0A93C; --amber-deep:#C97F1E; --crimson:#E14B3A; --cyan:#29B6C8;
+  --magenta:#D9459A; --green:#57B26B; --sepia:#B07A4A; --violet:#8B6CF0;
+  --ok-bg:rgba(87,178,107,.14); --warn-bg:rgba(240,169,60,.14);
+  --danger-bg:rgba(225,75,58,.14); --info-bg:rgba(41,182,200,.14);
+  --r:14px; --r-sm:10px; --shadow:0 18px 44px rgba(0,0,0,.46);
+  --cell:96px; --pad:16px; --fs:14px;
+  --grad-warm:linear-gradient(118deg,var(--amber) 0%,var(--sepia) 46%,var(--crimson) 100%);
+  --grad-cool:linear-gradient(118deg,var(--cyan) 0%,var(--violet) 58%,var(--magenta) 100%);
+}
+html[data-theme="paper"]{
+  --bg:#F2E9DC; --bg2:#E9DFCE; --surface:#FFFBF4; --surface2:#F5EDE1; --overlay:#FFFFFF;
+  --scrim:rgba(46,32,20,.44); --line:#DFD1BB; --line-soft:#EADFCB;
+  --text:#241C15; --dim:#5B4A3A; --muted:#8A7864;
+  --amber:#B0700F; --amber-deep:#8A560B; --crimson:#C2352A; --cyan:#0D7686;
+  --magenta:#AE2A76; --green:#2E7A45; --sepia:#8A5A2B; --violet:#6440D2;
+  --ok-bg:rgba(46,122,69,.12); --warn-bg:rgba(176,112,15,.13);
+  --danger-bg:rgba(194,53,42,.12); --info-bg:rgba(13,118,134,.12);
+  --shadow:0 16px 38px rgba(80,56,30,.16);
+}
+html[data-density="compact"]{ --cell:74px; --pad:11px; --fs:13px; }
 
-  /* ---------- Плашки предупреждений ---------- */
-  .alert{
-    padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:16px;
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-  }
-  .alert[hidden]{display:none;}
-  .alert-warning{background:var(--warning-bg); color:var(--warning-text); border:1px solid var(--warning-border);}
-  .alert-danger{background:#f8d7da; color:#721c24; border:1px solid #f5c6cb;}
-  .alert button{background:none; border:none; cursor:pointer; color:inherit; font-size:16px; padding:0;}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-size:var(--fs);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.45; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  min-height:100vh; overflow-x:hidden;
+}
+body.locked{overflow:hidden}
+h1,h2,h3,h4,.display{font-family:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:var(--amber);color:#141010}
 
-  /* ---------- Шапка ---------- */
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
-  .topbar h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px;}
-  .tools{display:flex;gap:8px;flex-wrap:wrap;}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(70px);opacity:.5}
+.aurora i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen}
+html[data-theme="paper"] .aurora{opacity:.34;filter:blur(80px)}
+html[data-theme="paper"] .aurora i{mix-blend-mode:multiply}
+.a1{width:46vw;height:46vw;left:-6vw;top:-8vw;background:radial-gradient(circle,var(--amber-deep),transparent 66%);animation:drift1 34s ease-in-out infinite}
+.a2{width:40vw;height:40vw;right:-8vw;top:6vh;background:radial-gradient(circle,var(--crimson),transparent 66%);animation:drift2 41s ease-in-out infinite}
+.a3{width:38vw;height:38vw;left:26vw;bottom:-14vw;background:radial-gradient(circle,var(--cyan),transparent 66%);animation:drift3 47s ease-in-out infinite}
+.a4{width:26vw;height:26vw;right:16vw;bottom:2vh;background:radial-gradient(circle,var(--magenta),transparent 68%);animation:drift1 53s ease-in-out infinite reverse}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,5vh,0) scale(1.14)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.06)}50%{transform:translate3d(-7vw,7vh,0) scale(.9)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(5vw,-6vh,0) scale(1.1)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-  /* ---------- Кнопки ---------- */
-  .btn{
-    font:inherit;font-size:14px;font-weight:600; border-radius:10px;border:1px solid transparent;
-    padding:9px 16px;cursor:pointer; transition:background .15s,border-color .15s,color .15s,transform .05s;
-    white-space:nowrap; display:inline-flex; align-items:center; justify-content:center;
-  }
-  .btn:active{transform:translateY(1px);}
-  .btn.primary{background:var(--accent);color:#fff;}
-  .btn.primary:hover{background:var(--accent-dark);}
-  .btn.ghost{background:#fff;border-color:var(--line);color:var(--text);}
-  .btn.ghost:hover{background:#f2f4f3;}
-  .btn.danger{background:#fff;border-color:#e8cfc9;color:var(--danger);}
-  .btn.danger:hover{background:#fbeeeb;}
-  .btn.small{padding:6px 12px;font-size:13px;border-radius:8px;}
-  .btn[hidden]{display:none;}
-  
-  .icon-btn{
-    width:36px;height:36px;flex:0 0 auto; border-radius:10px;border:1px solid var(--line);background:#fff;
-    cursor:pointer;font-size:18px;line-height:1;color:var(--text); display:flex;align-items:center;justify-content:center;
-    transition:background .15s;
-  }
-  .icon-btn:hover{background:#f2f4f3;}
+*{scrollbar-width:thin;scrollbar-color:var(--amber-deep) var(--surface2)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--surface2);border-radius:9px}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--sepia));border-radius:9px;border:2px solid var(--surface2)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--amber),var(--crimson))}
+::-webkit-scrollbar-corner{background:transparent}
 
-  /* ---------- Календарь ---------- */
-  .calendar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 1px 2px rgba(16,24,20,.04);}
-  .cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
-  .month-title{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
-  #monthTitle{margin:0;font-size:17px;font-weight:700;}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 20px;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg2) 88%,transparent);backdrop-filter:blur(14px) saturate(1.3);
+}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
+.mark{width:38px;height:38px;flex:0 0 auto;border-radius:11px;background:var(--grad-warm);
+  display:grid;place-items:center;box-shadow:0 6px 18px rgba(240,169,60,.24);position:relative;overflow:hidden}
+.mark::after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 3px,transparent 3px 9px);opacity:.5}
+.mark svg{position:relative;z-index:1}
+.brand h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap}
+.brand .sub{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
-  .weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;}
-  .weekdays div{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;text-transform:uppercase;letter-spacing:.5px;}
-  .weekdays div:nth-child(6), .weekdays div:nth-child(7){color:#c08a7a;}
+.btn{border:1px solid transparent;border-radius:var(--r-sm);padding:9px 15px;cursor:pointer;font-weight:650;
+  font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  transition:transform .06s,background .16s,border-color .16s,box-shadow .16s;background:var(--surface2);
+  border-color:var(--line);color:var(--text)}
+.btn:hover{border-color:var(--amber);box-shadow:0 0 0 3px rgba(240,169,60,.1)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:var(--grad-warm);color:#17110C;border-color:transparent;font-weight:750}
+html[data-theme="paper"] .btn.primary{color:#FFF8EC}
+.btn.primary:hover{box-shadow:0 8px 22px rgba(240,169,60,.3)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--crimson);border-color:color-mix(in srgb,var(--crimson) 40%,var(--line))}
+.btn.danger:hover{background:var(--danger-bg);border-color:var(--crimson);box-shadow:none}
+.btn.cool{color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 40%,var(--line))}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn.icon{padding:0;width:36px;height:36px;justify-content:center}
+.btn[disabled]{opacity:.45;pointer-events:none}
 
-  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
-  .day{
-    position:relative; min-height:88px; border:1px solid var(--line); border-radius:10px;
-    background:#fff; padding:6px 7px; display:flex;flex-direction:column;gap:4px;
-    cursor:pointer;overflow:hidden; transition:border-color .15s,box-shadow .15s,background .15s;
-  }
-  .day.empty{background:transparent;border-color:transparent;cursor:default;pointer-events:none;}
-  
-  @media (hover: hover) and (pointer: fine) {
-    .day:hover:not(.empty){border-color:#c8d5cf;box-shadow:0 2px 8px rgba(20,40,32,.06);}
-    .day:hover .day-add{opacity:1;}
-  }
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;font-size:12px;
+  font-weight:700;border:1px solid var(--line);background:var(--surface);cursor:pointer;white-space:nowrap}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.pill[data-s="local"]{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 42%,var(--line))}
+.pill[data-s="local"] .dot{background:var(--amber)}
+.pill[data-s="synced"]{color:var(--green);border-color:color-mix(in srgb,var(--green) 42%,var(--line))}
+.pill[data-s="synced"] .dot{background:var(--green)}
+.pill[data-s="syncing"],.pill[data-s="connecting"]{color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 42%,var(--line))}
+.pill[data-s="syncing"] .dot,.pill[data-s="connecting"] .dot{background:var(--cyan);animation:pulse 1s infinite}
+.pill[data-s="queue"]{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 46%,var(--line))}
+.pill[data-s="queue"] .dot{background:var(--violet);animation:pulse 1.6s infinite}
+.pill[data-s="offline"]{color:var(--sepia)} .pill[data-s="offline"] .dot{background:var(--sepia)}
+.pill[data-s="error"]{color:var(--crimson);border-color:var(--crimson)} .pill[data-s="error"] .dot{background:var(--crimson)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 
-  .day.weekend{background:#fcfcfb;}
-  .day.busy{background:var(--accent-soft);border-color:#d3e3dd;}
-  .day.today{border-color:var(--accent);}
-  .day.selected{background:#d1e4de !important; border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent);}
+.shell{position:relative;z-index:2;max-width:1420px;margin:0 auto;padding:20px;display:grid;
+  grid-template-columns:minmax(0,1fr) 372px;gap:20px;align-items:start}
+.card{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px var(--pad);border-bottom:1px solid var(--line-soft)}
+.card-h h3{margin:0;font-size:15px;font-weight:700}
+.card-b{padding:var(--pad)}
 
-  .day-head{display:flex;align-items:center;justify-content:space-between;gap:4px;}
-  .day-num{font-size:13px;font-weight:600;}
-  .day.weekend .day-num{color:var(--muted);}
-  .day.today .day-num{background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin:-3px 0 -3px -3px;}
-  .day-badge{font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:20px;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
-  .day-chips{display:flex;flex-direction:column;gap:2px;overflow:hidden;}
-  .chip{font-size:11px;line-height:1.55;background:rgba(63,108,93,.12);color:#2c5347;border-radius:5px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .chip.more{background:transparent;color:var(--muted);padding:0 2px;}
+.banners{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.banner{display:flex;gap:11px;align-items:flex-start;padding:11px 14px;border-radius:var(--r-sm);
+  font-size:13px;border:1px solid;animation:slideIn .28s ease}
+.banner b{font-weight:750}
+.banner.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--amber) 46%,transparent);color:var(--amber)}
+.banner.danger{background:var(--danger-bg);border-color:color-mix(in srgb,var(--crimson) 52%,transparent);color:var(--crimson)}
+.banner.info{background:var(--info-bg);border-color:color-mix(in srgb,var(--cyan) 46%,transparent);color:var(--cyan)}
+.banner .bx{margin-left:auto;background:none;border:none;color:inherit;cursor:pointer;opacity:.7;font-size:15px;padding:0 2px}
+.banner .bx:hover{opacity:1}
+.banner .btn{flex:0 0 auto}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 
-  .day-add{
-    position:absolute;right:4px;bottom:4px; width:22px;height:22px;padding:0;border:none;border-radius:7px;
-    background:rgba(63,108,93,.14);color:var(--accent); font-size:15px;line-height:1;cursor:pointer;
-    display:flex;align-items:center;justify-content:center; opacity:0;transition:opacity .15s,background .15s,color .15s;
-  }
-  .day-add:hover{background:var(--accent);color:#fff;}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px var(--pad);
+  border-bottom:1px solid var(--line-soft);background:
+  linear-gradient(180deg,color-mix(in srgb,var(--surface2) 70%,transparent),transparent)}
+.search{position:relative;flex:1 1 230px;min-width:180px}
+.search input{width:100%;padding:9px 12px 9px 34px;border-radius:var(--r-sm);border:1px solid var(--line);
+  background:var(--bg2);transition:border-color .16s,box-shadow .16s}
+.search input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(240,169,60,.14)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.55}
+.search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);
+  border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-family:inherit}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+select{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;
+  max-width:170px;transition:border-color .16s}
+select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(41,182,200,.14)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg2)}
+.seg button{background:none;border:none;padding:8px 13px;cursor:pointer;font-size:12.5px;font-weight:650;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--grad-warm);color:#17110C}
+html[data-theme="paper"] .seg button[aria-pressed="true"]{color:#FFF8EC}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--dim);user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .track{width:38px;height:21px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);
+  position:relative;transition:background .18s,border-color .18s;flex:0 0 auto}
+.switch .track::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;
+  background:var(--muted);transition:transform .18s,background .18s}
+.switch input:checked + .track{background:color-mix(in srgb,var(--magenta) 30%,var(--surface2));border-color:var(--magenta)}
+.switch input:checked + .track::after{transform:translateX(17px);background:var(--magenta)}
+.switch input:focus-visible + .track{outline:2px solid var(--cyan);outline-offset:2px}
 
-  /* ---------- Панель дня ---------- */
-  .day-panel{
-    margin-top:16px;background:var(--card); border:1px solid var(--line);border-radius:var(--radius);
-    padding:16px;box-shadow:0 1px 2px rgba(16,24,20,.04); animation:panelIn .18s ease; scroll-margin-top: 20px;
-  }
-  .day-panel[hidden]{display:none;}
-  @keyframes panelIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
-  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
-  .panel-head h3{margin:0;font-size:16px;font-weight:700;}
-  .panel-events{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
-  .panel-empty{color:var(--muted);font-size:14px;margin:0 0 14px;}
-  .event-item{
-    display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
-    padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-    background:#fff;cursor:pointer;transition:border-color .15s,background .15s;
-  }
-  .event-item:hover{border-color:#c8d5cf;background:#fafcfb;}
-  .event-city{font-weight:700;font-size:14px;}
-  .event-venue{font-size:13px;color:#4c5a54;margin-top:1px;}
-  .event-details{font-size:12.5px;color:var(--muted);margin-top:4px;white-space:pre-wrap;word-break:break-word;}
-  .event-edit{color:var(--muted);font-size:14px;flex:0 0 auto;}
+.views{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px var(--pad);border-bottom:1px solid var(--line-soft)}
+.views .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.vchip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;
+  border:1px solid color-mix(in srgb,var(--violet) 40%,var(--line));background:color-mix(in srgb,var(--violet) 12%,transparent);
+  color:var(--violet);cursor:pointer;font-weight:650;transition:background .16s,transform .06s}
+.vchip:hover{background:color-mix(in srgb,var(--violet) 22%,transparent)}
+.vchip:active{transform:translateY(1px)}
+.vchip.active{background:var(--violet);color:#fff;border-color:var(--violet)}
+.vchip .x{opacity:.6;font-size:13px;line-height:1}
+.vchip .x:hover{opacity:1;color:var(--crimson)}
+#viewNameInput{padding:5px 9px;border-radius:8px;border:1px solid var(--violet);background:var(--bg2);width:150px}
 
-  /* ---------- Модальное окно ---------- */
-  .modal-overlay{
-    position:fixed;inset:0;z-index:50; background:rgba(20,28,24,.42);
-    display:flex;align-items:center;justify-content:center; padding:16px;
-  }
-  .modal-overlay[hidden]{display:none;}
-  .modal{
-    background:#fff;border-radius:16px;width:100%;max-width:460px;
-    padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.22);
-    max-height:90vh;overflow-y:auto; animation:modalIn .18s ease;
-  }
-  @keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:none;}}
-  .modal h3{margin:0 0 16px;font-size:17px;font-weight:700;}
-  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
-  .field label{font-size:13px;font-weight:600;color:#43524b;}
-  .field .req{color:var(--danger);}
-  .field input,.field textarea{
-    font:inherit;font-size:16px;width:100%; padding:9px 11px;border:1px solid var(--line);border-radius:9px;
-    background:#fbfcfb;color:var(--text); transition:border-color .15s,box-shadow .15s,background .15s;
-  }
-  .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(63,108,93,.13);}
-  .field textarea{min-height:86px;resize:vertical;}
-  .modal-actions{display:flex;align-items:center;gap:8px;margin-top:8px;}
-  .modal-actions .spacer{flex:1;}
-  #importFile { display: none; }
+.cal-nav{display:flex;align-items:center;gap:10px;padding:14px var(--pad) 10px}
+.cal-nav h2{margin:0;font-size:22px;font-weight:700;flex:1;text-align:center}
+.cal-nav .yr{color:var(--muted);font-weight:400}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 var(--pad) 6px}
+.wd div{text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.wd div.we{color:var(--sepia)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 var(--pad) var(--pad)}
+.cell{position:relative;min-height:var(--cell);border:1px solid var(--line-soft);border-radius:11px;
+  background:var(--bg2);padding:7px 8px;display:flex;flex-direction:column;gap:5px;cursor:pointer;overflow:hidden;
+  transition:border-color .16s,box-shadow .16s,transform .12s,background .16s}
+.cell.empty{background:transparent;border-color:transparent;pointer-events:none}
+.cell:hover{border-color:var(--amber);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.cell:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.cell.we{background:color-mix(in srgb,var(--sepia) 7%,var(--bg2))}
+.cell.past{opacity:.62}
+.cell.busy{background:color-mix(in srgb,var(--amber) 10%,var(--bg2));border-color:color-mix(in srgb,var(--amber) 34%,var(--line))}
+.cell.clash{border-color:var(--crimson);background:color-mix(in srgb,var(--crimson) 11%,var(--bg2))}
+.cell.today{box-shadow:inset 0 0 0 1px var(--cyan)}
+.cell.sel{border-color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber),0 10px 26px rgba(240,169,60,.18);
+  background:color-mix(in srgb,var(--amber) 17%,var(--bg2))}
+.cell .n{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.cell.today .n{background:var(--cyan);color:#08191C;width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin:-2px 0 -2px -2px}
+.cell .hd{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.badge{font-size:10px;font-weight:800;color:#17110C;background:var(--amber);border-radius:999px;min-width:17px;height:17px;
+  padding:0 5px;display:inline-flex;align-items:center;justify-content:center}
+.cell.clash .badge{background:var(--crimson);color:#fff}
+.chips{display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden}
+.chip{font-size:10.5px;line-height:1.5;padding:1px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;background:color-mix(in srgb,var(--amber) 17%,transparent);color:var(--amber);font-weight:600}
+.chip.del{background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted);text-decoration:line-through}
+.chip.more{background:none;color:var(--muted);padding-left:2px}
+.cell .plus{position:absolute;right:5px;bottom:5px;width:21px;height:21px;border-radius:7px;border:none;
+  background:color-mix(in srgb,var(--amber) 20%,transparent);color:var(--amber);cursor:pointer;font-size:14px;
+  display:grid;place-items:center;opacity:0;transition:opacity .16s,background .16s}
+.cell:hover .plus{opacity:1}
+.cell .plus:hover{background:var(--amber);color:#17110C}
+.grid.anim .cell:not(.empty){animation:cellIn .34s cubic-bezier(.2,.7,.3,1) backwards;animation-delay:calc(var(--i)*9ms)}
+@keyframes cellIn{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:none}}
 
-  /* ---------- Адаптив ---------- */
-  @media (max-width:640px){
-    .app{padding:14px 10px 48px;}
-    .topbar h1{font-size:17px; width:100%; text-align:center; margin-bottom:5px;}
-    .tools { width:100%; justify-content:space-between; }
-    .btn { padding: 9px 10px; font-size: 13px;}
-    .calendar-card{padding:10px;}
-    .days,.weekdays{gap:4px;}
-    .day{min-height:64px;padding:4px 5px;border-radius:8px;}
-    .day-num{font-size:12px;}
-    .day.today .day-num{width:20px;height:20px;font-size:11px;}
-    .day-badge{font-size:10px;min-width:16px;height:16px;padding:0 4px;}
-    .chip{font-size:10px;padding:0 4px;}
-    .weekdays div{font-size:10px;letter-spacing:.3px;}
-    .day-add{display:none;}
-    .day-panel{padding:12px;}
-    .modal{padding:16px;border-radius:14px;}
-    .modal-actions{flex-wrap:wrap;}
-    .modal-actions .spacer{display:none;}
-  }
+.bulkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px var(--pad);
+  background:color-mix(in srgb,var(--magenta) 13%,transparent);border-bottom:1px solid color-mix(in srgb,var(--magenta) 34%,transparent)}
+.bulkbar .cnt{font-weight:750;color:var(--magenta)}
+.bulkbar input[type=date]{padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg2)}
+.list{display:flex;flex-direction:column}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px var(--pad);border-bottom:1px solid var(--line-soft);
+  cursor:pointer;transition:background .14s}
+.row:hover{background:color-mix(in srgb,var(--amber) 6%,transparent)}
+.row.selected{background:color-mix(in srgb,var(--magenta) 10%,transparent)}
+.row.gone{opacity:.6}
+.row .dt{flex:0 0 auto;width:52px;text-align:center;border-radius:9px;padding:5px 0;background:var(--surface2);border:1px solid var(--line)}
+.row .dt b{display:block;font-size:18px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}
+.row .dt span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.row .dt.we b{color:var(--sepia)}
+.row .main{flex:1;min-width:0}
+.row .city{font-weight:700}
+.row .venue{font-size:12.5px;color:var(--dim)}
+.row .det{font-size:12px;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .acts{display:flex;gap:6px;flex:0 0 auto}
+.tag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
+.tag.pending{background:color-mix(in srgb,var(--violet) 18%,transparent);color:var(--violet)}
+.tag.clash{background:var(--danger-bg);color:var(--crimson)}
+.tag.past{background:var(--surface2);color:var(--muted)}
+.cb{appearance:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);background:var(--bg2);
+  cursor:pointer;flex:0 0 auto;margin-top:3px;position:relative;transition:border-color .14s,background .14s}
+.cb:checked{background:var(--magenta);border-color:var(--magenta)}
+.cb:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.cb:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.empty-state{padding:44px 22px;text-align:center;color:var(--muted)}
+.empty-state .big{font-size:34px;margin-bottom:8px;opacity:.6}
+.empty-state p{margin:0 0 14px}
+
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:78px;
+  max-height:calc(100vh - 96px);overflow-y:auto;padding-right:2px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line-soft);border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.stat{background:var(--surface);padding:13px 14px}
+.stat b{display:block;font-size:24px;font-weight:750;font-family:ui-serif,Georgia,serif;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.stat.a b{color:var(--amber)} .stat.c b{color:var(--cyan)} .stat.m b{color:var(--magenta)} .stat.g b{color:var(--green)}
+
+.day-h{display:flex;align-items:flex-start;gap:10px;padding:14px var(--pad);border-bottom:1px solid var(--line-soft)}
+.day-h h3{margin:0;font-size:16px}
+.day-h .wd{padding:0;font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;display:block;font-weight:500}
+.evlist{display:flex;flex-direction:column;gap:8px;padding:var(--pad);max-height:44vh;overflow-y:auto}
+.ev{border:1px solid var(--line);border-radius:11px;background:var(--bg2);padding:10px 11px;display:flex;gap:9px;
+  cursor:pointer;transition:border-color .15s,transform .12s,box-shadow .15s;position:relative}
+.ev:hover{border-color:var(--amber);box-shadow:0 6px 18px rgba(0,0,0,.24)}
+.ev.dragging{opacity:.4;border-style:dashed}
+.ev.over{border-color:var(--cyan);box-shadow:0 -3px 0 -1px var(--cyan)}
+.ev .grip{cursor:grab;color:var(--muted);font-size:15px;line-height:1;padding-top:2px;user-select:none}
+.ev .grip:active{cursor:grabbing}
+.ev .body{flex:1;min-width:0}
+.ev .c{font-weight:700;font-size:13.5px}
+.ev .v{font-size:12px;color:var(--dim);word-break:break-word}
+.ev .d{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:pre-wrap;word-break:break-word;max-height:60px;overflow:hidden}
+.ev .ord{display:flex;flex-direction:column;gap:3px}
+.ev .ord button{width:22px;height:20px;border-radius:6px;border:1px solid var(--line);background:var(--surface2);
+  color:var(--muted);cursor:pointer;font-size:9px;line-height:1;display:grid;place-items:center}
+.ev .ord button:hover{border-color:var(--amber);color:var(--amber)}
+.ev .ord button[disabled]{opacity:.3;pointer-events:none}
+.hint{font-size:11.5px;color:var(--muted);padding:0 var(--pad) var(--pad)}
+
+.season{display:flex;align-items:flex-end;gap:5px;height:104px;padding:var(--pad) var(--pad) 8px}
+.season .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.season .bar{width:100%;border-radius:5px 5px 2px 2px;min-height:3px;transition:height .4s cubic-bezier(.2,.7,.3,1),filter .16s;position:relative}
+.season .b:hover .bar{filter:brightness(1.25)}
+.season .v{font-size:10px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--dim)}
+.season .m{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.season .b.cur .m{color:var(--amber);font-weight:800}
+
+.syncline{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--line-soft)}
+.syncline:last-of-type{border-bottom:none}
+.syncline b{font-weight:700}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+
+.scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(3px);z-index:50;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(468px,100%);z-index:60;background:var(--surface);
+  border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.5);display:flex;flex-direction:column;
+  animation:drawerIn .26s cubic-bezier(.2,.7,.3,1)}
+@keyframes drawerIn{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+.drawer-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--amber) 12%,transparent),transparent)}
+.drawer-h h3{margin:0;font-size:17px;flex:1}
+.drawer-b{padding:18px;overflow-y:auto;flex:1}
+.drawer-f{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:var(--bg2)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:11.5px;font-weight:750;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.field .req{color:var(--crimson)}
+.field input,.field textarea{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);
+  transition:border-color .16s,box-shadow .16s;width:100%;font-size:15px}
+.field textarea{min-height:132px;resize:vertical;line-height:1.55;font-size:14px}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(240,169,60,.14)}
+.field.bad input,.field.bad textarea{border-color:var(--crimson);box-shadow:0 0 0 3px var(--danger-bg)}
+.field .err{font-size:11.5px;color:var(--crimson);font-weight:650}
+.field .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.note{font-size:11.5px;color:var(--muted);background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+
+.modal-wrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;overflow-y:auto}
+.modal{width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--surface);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);animation:modalIn .24s cubic-bezier(.2,.7,.3,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.modal-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);
+  background:var(--grad-cool);color:#fff;border-radius:18px 18px 0 0}
+.modal-h h3{margin:0;font-size:18px;flex:1}
+.modal-h .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
+.modal-b{padding:20px;overflow-y:auto}
+.sec{margin-bottom:22px}
+.sec > h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px}
+.sec > p.d{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.sec .bar{width:4px;height:15px;border-radius:3px;display:inline-block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+pre.sql{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:14px;overflow:auto;
+  max-height:290px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;
+  color:var(--dim);white-space:pre;margin:0 0 10px}
+.steps{margin:0;padding-left:18px;font-size:12.5px;color:var(--dim)}
+.steps li{margin-bottom:5px}
+.steps code{background:var(--bg2);padding:1px 5px;border-radius:5px;font-size:11.5px}
+
+.toasts{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;flex-direction:column;gap:9px;max-width:min(400px,calc(100vw - 36px))}
+.toast{background:var(--overlay);border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:12px 14px;
+  box-shadow:var(--shadow);display:flex;gap:11px;align-items:flex-start;font-size:13px;animation:toastIn .26s cubic-bezier(.2,.7,.3,1)}
+@keyframes toastIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.toast.out{animation:toastOut .2s ease forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(22px)}}
+.toast.success{border-left-color:var(--green)} .toast.danger{border-left-color:var(--crimson)}
+.toast.info{border-left-color:var(--cyan)} .toast.warn{border-left-color:var(--amber)}
+.toast .t{flex:1;min-width:0}
+.toast .t b{display:block;margin-bottom:2px}
+.toast .undo{position:relative;overflow:hidden}
+.toast .prog{position:absolute;left:0;bottom:0;height:2px;background:var(--amber);animation:drain 8s linear forwards}
+@keyframes drain{from{width:100%}to{width:0}}
+
+@media (max-width:1080px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;max-height:none;overflow:visible;padding-right:0}
+  .evlist{max-height:none}
+}
+@media (max-width:720px){
+  .topbar{padding:10px 12px;gap:9px}
+  .brand h1{font-size:16px} .brand .sub{display:none}
+  .top-actions{width:100%;justify-content:space-between}
+  .shell{padding:12px;gap:14px}
+  .controls{flex-wrap:nowrap;overflow-x:auto;padding-bottom:12px}
+  .controls .search{flex:0 0 200px}
+  .cal-nav h2{font-size:18px}
+  .grid,.wd{gap:4px}
+  .cell{min-height:62px;padding:5px;border-radius:9px}
+  .cell .n{font-size:12px}
+  .chip{font-size:9.5px;padding:0 4px}
+  .cell .plus{display:none}
+  .drawer{width:100%}
+  .grid2{grid-template-columns:1fr}
+  .toasts{right:10px;left:10px;bottom:10px;max-width:none}
+  .stat b{font-size:20px}
+  .row .acts .btn{padding:5px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
+<div class="grain" aria-hidden="true"></div>
 
-<div class="app">
-  <div id="incognitoAlert" class="alert alert-danger" hidden>
-    <span>⚠️ Вы в режиме Инкогнито! Данные удалятся при закрытии окна.</span>
-    <button onclick="this.parentElement.hidden=true">✕</button>
-  </div>
-  <div id="backupAlert" class="alert alert-warning" hidden>
-    <span>💾 Давно не делали бэкап. Сохраните копию, чтобы не потерять базу!</span>
-    <button onclick="this.parentElement.hidden=true">✕</button>
-  </div>
-
-  <header class="topbar">
-    <h1>Календарь съемок</h1>
-    <div class="tools">
-      <button class="btn ghost small" id="exportBtn" type="button">💾 Бэкап</button>
-      <button class="btn ghost small" id="importBtn" type="button">📂 Восстановить</button>
-      <button class="btn primary" id="addBtn" type="button">+ Добавить</button>
-      <input type="file" id="importFile" accept=".json">
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#17110C" stroke-width="2.1" stroke-linecap="round">
+        <path d="M3 8.5h3l1.6-2.4h8.8L18 8.5h3v11H3z"/><circle cx="12" cy="13.6" r="3.6"/>
+      </svg>
+    </span>
+    <div>
+      <h1>Календарь съёмок</h1>
+      <div class="sub">свадебный фотограф</div>
     </div>
-  </header>
+  </div>
+  <div class="top-actions">
+    <button class="pill" id="syncPill" data-s="local" type="button" title="Состояние хранилища">
+      <span class="dot"></span><span id="syncText">Локально</span>
+    </button>
+    <button class="btn sm ghost" id="btnTheme" type="button" title="Сменить тему">◐ Тема</button>
+    <button class="btn sm" id="btnExport" type="button">↓ Бэкап</button>
+    <button class="btn sm" id="btnSettings" type="button">⚙ Хранилище</button>
+    <button class="btn primary" id="btnNew" type="button">＋ Съёмка</button>
+  </div>
+</header>
 
-  <section class="calendar-card">
-    <div class="cal-nav">
-      <button class="icon-btn" id="prevBtn" type="button" aria-label="Предыдущий месяц">‹</button>
-      <div class="month-title">
-        <h2 id="monthTitle">—</h2>
-        <button class="btn ghost small" id="todayBtn" type="button">Сегодня</button>
+<main class="shell">
+  <section>
+    <div class="banners" id="banners"></div>
+
+    <div class="card">
+      <div class="controls">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input id="q" type="search" placeholder="Город, место, детали…" aria-label="Поиск по съёмкам" autocomplete="off">
+          <kbd>/</kbd>
+        </div>
+        <div class="ctl"><label for="filterCity">Город</label><select id="filterCity"><option value="">все</option></select></div>
+        <div class="ctl"><label for="filterPeriod">Период</label><select id="filterPeriod">
+          <option value="all">всё время</option><option value="upcoming">предстоящие</option>
+          <option value="30">ближайшие 30 дней</option><option value="month">этот месяц</option>
+          <option value="past">прошедшие</option></select></div>
+        <div class="ctl"><label for="filterSort">Сортировка</label><select id="filterSort">
+          <option value="date-asc">дата ↑</option><option value="date-desc">дата ↓</option>
+          <option value="city">по городу</option><option value="updated">недавно изменённые</option></select></div>
+        <div class="ctl"><label for="density">Плотность</label><select id="density">
+          <option value="cozy">свободная</option><option value="compact">плотная</option></select></div>
+        <div class="seg" role="group" aria-label="Вид">
+          <button id="viewCalendar" type="button" aria-pressed="true">Календарь</button>
+          <button id="viewAgenda" type="button" aria-pressed="false">Лента</button>
+        </div>
+        <label class="switch" title="Показать удалённые записи (корзина)">
+          <input type="checkbox" id="filterDeleted"><span class="track"></span>Корзина
+        </label>
+        <button class="btn sm ghost" id="btnResetFilters" type="button">Сбросить</button>
       </div>
-      <button class="icon-btn" id="nextBtn" type="button" aria-label="Следующий месяц">›</button>
+
+      <div class="views" id="viewsRow">
+        <span class="lbl">Виды</span>
+        <span id="viewChips" style="display:contents"></span>
+        <button class="btn sm ghost" id="btnSaveView" type="button">＋ Сохранить вид</button>
+        <input id="viewNameInput" type="text" placeholder="Название вида" maxlength="28" hidden>
+      </div>
+
+      <div id="calendarWrap">
+        <div class="cal-nav">
+          <button class="btn icon" id="prev" type="button" aria-label="Предыдущий месяц">‹</button>
+          <h2 id="monthTitle">—</h2>
+          <button class="btn sm ghost" id="today" type="button">Сегодня</button>
+          <button class="btn icon" id="next" type="button" aria-label="Следующий месяц">›</button>
+        </div>
+        <div class="wd"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="we">Сб</div><div class="we">Вс</div></div>
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div id="agendaWrap" hidden>
+        <div class="bulkbar" id="bulkbar" hidden>
+          <span class="cnt"><span id="bulkCount">0</span> выбрано</span>
+          <button class="btn sm danger" id="bulkDelete" type="button">Удалить</button>
+          <input type="date" id="bulkDate" aria-label="Новая дата для выбранных">
+          <button class="btn sm cool" id="bulkMove" type="button">Перенести</button>
+          <button class="btn sm ghost" id="bulkClear" type="button">Снять выделение</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px var(--pad);border-bottom:1px solid var(--line-soft)">
+          <input type="checkbox" class="cb" id="selAll" aria-label="Выбрать все показанные">
+          <span style="font-size:12px;color:var(--muted)" id="listSummary">—</span>
+        </div>
+        <div class="list" id="list"></div>
+      </div>
     </div>
-    <div class="weekdays">
-      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
-    </div>
-    <div class="days" id="daysGrid"></div>
   </section>
 
-  <section class="day-panel" id="dayPanel" hidden>
-    <div class="panel-head">
-      <h3 id="panelTitle"></h3>
-      <button class="icon-btn" id="panelClose" type="button" aria-label="Закрыть">✕</button>
+  <aside class="side">
+    <div class="stats">
+      <div class="stat a"><b id="stMonth">0</b><span>съёмок в месяце</span></div>
+      <div class="stat c"><b id="stCities">0</b><span>городов</span></div>
+      <div class="stat g"><b id="stNext">—</b><span>дней до ближайшей</span></div>
+      <div class="stat m"><b id="stQueue">0</b><span>не отправлено</span></div>
     </div>
-    <div class="panel-events" id="panelEvents"></div>
-    <button class="btn primary" id="panelAdd" type="button">+ Добавить событие на этот день</button>
-  </section>
-</div>
 
-<div class="modal-overlay" id="modalOverlay" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h3 id="modalTitle">Новое событие</h3>
-    <form id="eventForm" novalidate>
-      <div class="field">
-        <label for="fDate">Дата <span class="req">*</span></label>
-        <input type="date" id="fDate" required>
+    <div class="card" id="dayCard">
+      <div class="day-h">
+        <div style="flex:1">
+          <h3 id="dayTitle">День не выбран</h3>
+          <span class="wd" id="dayWeek">нажми на дату в календаре</span>
+        </div>
+        <button class="btn icon sm ghost" id="dayClose" type="button" aria-label="Закрыть день" hidden>✕</button>
       </div>
-      <div class="field">
-        <label for="fCity">Город <span class="req">*</span></label>
-        <input type="text" id="fCity" placeholder="Например, Москва" required>
+      <div id="dayClash" class="banner danger" style="margin:12px var(--pad) 0" hidden>
+        <span>⚠</span><span id="dayClashText"></span>
       </div>
-      <div class="field">
-        <label for="fVenue">ЗАГС / место банкета <span class="req">*</span></label>
-        <input type="text" id="fVenue" placeholder="Например, ЗАГС №1, ресторан «Прага»" required>
+      <div class="evlist" id="evlist"></div>
+      <div class="hint" id="dayHint" hidden>Перетащи карточку за ⠿ или используй ▲▼ — порядок съёмок в дне сохранится.</div>
+      <div style="padding:0 var(--pad) var(--pad)">
+        <button class="btn primary" id="dayAdd" type="button" style="width:100%;justify-content:center" hidden>＋ Съёмка на этот день</button>
       </div>
-      <div class="field">
-        <label for="fDetails">Детали по свадьбе</label>
-        <textarea id="fDetails" placeholder="Пожелания пары, тайминг, контакты и т.п."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Загрузка по месяцам</h3><span style="margin-left:auto;font-size:12px;color:var(--muted)" id="seasonYear"></span></div>
+      <div class="season" id="season"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Хранилище</h3></div>
+      <div class="card-b" id="syncCard"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-h">
+    <h3 id="drawerTitle">Новая съёмка</h3>
+    <button class="btn icon sm ghost" id="drawerClose" type="button" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="drawer-b">
+    <div class="note">Четыре текстовых поля. Контакты пары сюда не пишем — только тайминг и логистика. Так база не становится хранилищем персональных данных.</div>
+    <form id="evForm" novalidate>
+      <div class="field" id="fldDate">
+        <label for="evDate">Дата <span class="req">*</span></label>
+        <input type="date" id="evDate" required>
+        <span class="err" hidden>Укажи корректную дату</span>
       </div>
-      <div class="modal-actions">
-        <button class="btn danger" id="deleteBtn" type="button" hidden>Удалить</button>
-        <div class="spacer"></div>
-        <button class="btn ghost" id="cancelBtn" type="button">Отмена</button>
-        <button class="btn primary" type="submit">Сохранить</button>
+      <div class="field" id="fldCity">
+        <label for="evCity">Город <span class="req">*</span></label>
+        <input type="text" id="evCity" maxlength="120" placeholder="Например, Москва" required autocomplete="off">
+        <span class="err" hidden>Укажи город</span>
       </div>
+      <div class="field" id="fldVenue">
+        <label for="evVenue">ЗАГС / место банкета <span class="req">*</span></label>
+        <input type="text" id="evVenue" maxlength="200" placeholder="ЗАГС №1, ресторан «Прага»" required autocomplete="off">
+        <span class="err" hidden>Укажи место</span>
+      </div>
+      <div class="field" id="fldDetails">
+        <label for="evDetails">Детали по свадьбе</label>
+        <textarea id="evDetails" maxlength="4000" placeholder="Сбор 14:00, регистрация 15:30, прогулка 16:30, банкет 18:00. Первый танец 20:00, торт 22:00."></textarea>
+        <div class="meta"><span>Тайминг, свет, логистика</span><span><span id="charCount">0</span> / 4000</span></div>
+      </div>
+      <div class="note mono" id="evMeta" hidden></div>
     </form>
   </div>
+  <div class="drawer-f">
+    <button class="btn danger" id="btnDelete" type="button" hidden>Удалить</button>
+    <button class="btn cool" id="btnRestore" type="button" hidden>Вернуть из корзины</button>
+    <button class="btn ghost" id="btnDup" type="button" hidden>Дублировать</button>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="btnCancel" type="button">Отмена</button>
+    <button class="btn primary" id="btnSave" type="button">Сохранить</button>
+  </div>
+</aside>
+
+<div class="modal-wrap" id="settingsWrap" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-h">
+      <h3 id="settingsTitle">Хранилище и копии</h3>
+      <button class="btn sm" id="settingsClose" type="button">Закрыть</button>
+    </div>
+    <div class="modal-b">
+      <div class="sec">
+        <h4><span class="bar" style="background:var(--cyan)"></span>Три копии данных</h4>
+        <p class="d">Сейчас работает локальная копия в этом браузере. Сервер делает её восстанавливаемой, ночной файл — независимой от сервера.</p>
+        <ol class="steps">
+          <li><b>Устройства</b> — рабочая копия в браузере, работает без сети.</li>
+          <li><b>Сервер Supabase</b> — главная копия, вход по паролю с любого устройства.</li>
+          <li><b>Файл раз в сутки</b> — аварийная копия вне сервера и вне браузера.</li>
+        </ol>
+      </div>
+
+      <div class="sec">
+        <h4><span class="bar" style="background:var(--amber)"></span>Подключение к Supabase</h4>
+        <p class="d">Проект → Settings → API / API Keys. Publishable (anon) ключ публичный по устройству Supabase: данные защищает RLS ниже. Секретный <code>service_role</code> сюда вставлять нельзя.</p>
+        <div class="grid2">
+          <div class="field"><label for="sbUrl">Project URL</label><input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off"></div>
+          <div class="field"><label for="sbKey">Publishable / anon key</label><input id="sbKey" type="password" placeholder="sb_publishable_… или eyJ…" autocomplete="off"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="btnConnect" type="button">Подключить</button>
+          <button class="btn ghost" id="btnDisconnect" type="button">Отключить</button>
+        </div>
+        <div id="authBox" hidden style="margin-top:14px">
+          <div class="grid2">
+            <div class="field"><label for="sbEmail">Почта</label><input id="sbEmail" type="email" placeholder="you@mail.ru" autocomplete="username"></div>
+            <div class="field"><label for="sbPass">Пароль</label><input id="sbPass" type="password" placeholder="минимум 8 символов" autocomplete="current-password"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" id="btnSignIn" type="button">Войти</button>
+            <button class="btn ghost" id="btnSignUp" type="button">Создать аккаунт</button>
+          </div>
+          <p class="d" style="margin-top:8px">Порядок: создай свой аккаунт, проверьте изоляцию данных вторым тестовым аккаунтом, и только потом закрывай регистрацию в Authentication → Providers → Email.</p>
+        </div>
+        <div id="sessionBox" hidden style="margin-top:14px"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span class="bar" style="background:var(--green)"></span>SQL для проекта</h4>
+        <p class="d">Выполни один раз в Supabase → SQL Editor. Здесь таблица, политики RLS, гранты ролям и построчный merge с защитой от устаревших правок и сбитых часов.</p>
+        <pre class="sql" id="sqlBox"></pre>
+        <button class="btn cool" id="btnCopySql" type="button">Скопировать SQL</button>
+      </div>
+
+      <div class="sec">
+        <h4><span class="bar" style="background:var(--magenta)"></span>Копии и восстановление</h4>
+        <p class="d">Экспорт отдаёт весь набор вместе с удалёнными записями. Импорт объединяет по свежести и делает снимок текущего состояния до изменений.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="btnExport2" type="button">↓ Скачать бэкап</button>
+          <button class="btn" id="btnImport" type="button">↑ Восстановить из файла</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+          <button class="btn danger" id="btnWipe" type="button">Очистить локальную копию</button>
+        </div>
+        <div id="snapshotInfo" class="d" style="margin-top:10px"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span class="bar" style="background:var(--crimson)"></span>Что остаётся риском</h4>
+        <p class="d" style="margin-bottom:6px">Правки без сети живут в одном экземпляре, пока не улетели на сервер: индикатор «не отправлено» должен обнулиться до того, как закроешь вкладку.</p>
+        <p class="d" style="margin-bottom:6px">Своя ошибка расходится по всем устройствам — откат из суточного файла. Ночные снимки не удаляй: это история версий, а не одна копия.</p>
+        <p class="d" style="margin-bottom:6px">Service worker не заложен: без сети работает открытая вкладка, холодный запуск может не загрузиться. Добавление на экран «Домой» даёт только обход 7-дневного удаления данных Safari.</p>
+        <p class="d" style="margin:0">Один ночной запрос не гарантирует, что бесплатный проект не уснёт. Ориентир — письмо-предупреждение Supabase; при его получении увеличь частоту cron.</p>
+      </div>
+    </div>
+  </div>
 </div>
 
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
 <script>
-(function () {
-  'use strict';
+(function(){
+'use strict';
 
-  var STORAGE_KEY = 'photographer_wedding_events';
-  var BACKUP_KEY = 'photographer_last_backup';
-  var MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-  var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-  var WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+var V = 3;
+var K = {
+  events:'pc.events.v3', pending:'pc.pending.v3', views:'pc.views.v3', prefs:'pc.prefs.v3',
+  cfg:'pc.sb.v3', backup:'pc.backup.v3', seeded:'pc.seeded.v3', migrated:'pc.migrated.v3'
+};
+var MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var MONTHS_SHORT=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+var WEEK=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+var SEASON_HUES=['--cyan','--green','--amber','--sepia','--crimson','--magenta'];
+var has = function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};
 
-  // DOM
-  var daysGrid = document.getElementById('daysGrid');
-  var monthTitle = document.getElementById('monthTitle');
-  var prevBtn = document.getElementById('prevBtn');
-  var nextBtn = document.getElementById('nextBtn');
-  var todayBtn = document.getElementById('todayBtn');
-  var addBtn = document.getElementById('addBtn');
-  var dayPanel = document.getElementById('dayPanel');
-  var panelTitle = document.getElementById('panelTitle');
-  var panelEvents = document.getElementById('panelEvents');
-  var panelClose = document.getElementById('panelClose');
-  var panelAdd = document.getElementById('panelAdd');
-  var modalOverlay = document.getElementById('modalOverlay');
-  var modalTitle = document.getElementById('modalTitle');
-  var eventForm = document.getElementById('eventForm');
-  var fDate = document.getElementById('fDate');
-  var fCity = document.getElementById('fCity');
-  var fVenue = document.getElementById('fVenue');
-  var fDetails = document.getElementById('fDetails');
-  var deleteBtn = document.getElementById('deleteBtn');
-  var cancelBtn = document.getElementById('cancelBtn');
-  var exportBtn = document.getElementById('exportBtn');
-  var importBtn = document.getElementById('importBtn');
-  var importFile = document.getElementById('importFile');
-  var incognitoAlert = document.getElementById('incognitoAlert');
-  var backupAlert = document.getElementById('backupAlert');
+var SQL = [
+"-- один раз в Supabase → SQL Editor",
+"create table public.events (",
+"  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,",
+"  id         text not null,",
+"  shoot_date date not null,",
+"  city       text not null default '',",
+"  venue      text not null default '',",
+"  details    text not null default '',",
+"  pos        integer not null default 0,",
+"  deleted    boolean not null default false,",
+"  client_rev bigint not null default 0,",
+"  updated_at timestamptz not null default now(),",
+"  primary key (user_id, id),",
+"  constraint details_len check (char_length(details) <= 4000)",
+");",
+"",
+"alter table public.events enable row level security;",
+"",
+"create policy own_select on public.events for select to authenticated",
+"  using (user_id = (select auth.uid()));",
+"create policy own_insert on public.events for insert to authenticated",
+"  with check (user_id = (select auth.uid()));",
+"create policy own_update on public.events for update to authenticated",
+"  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));",
+"-- delete не выдаём: удаление только мягкое, надгробиями",
+"",
+"grant select, insert, update on public.events to authenticated;",
+"",
+"create or replace function public.push_events(payload jsonb)",
+"returns setof public.events",
+"language plpgsql security invoker set search_path = public as $$",
+"declare uid uuid := auth.uid();",
+"begin",
+"  if uid is null then raise exception 'not authenticated'; end if;",
+"  if jsonb_array_length(payload) > 500 then raise exception 'batch too big'; end if;",
+"",
+"  insert into public.events as e",
+"        (user_id, id, shoot_date, city, venue, details, pos, deleted, client_rev)",
+"  select uid, x->>'id', (x->>'date')::date,",
+"         coalesce(x->>'city',''), coalesce(x->>'venue',''),",
+"         left(coalesce(x->>'details',''), 4000),",
+"         coalesce((x->>'pos')::int, 0),",
+"         coalesce((x->>'deleted')::boolean, false),",
+"         -- clamp ровно по серверному времени, без запаса:",
+"         -- устройство со сбитыми часами не получает фору",
+"         least(coalesce((x->>'updatedAt')::bigint, 0),",
+"               (extract(epoch from now()) * 1000)::bigint)",
+"  from jsonb_array_elements(payload) x",
+"  on conflict (user_id, id) do update",
+"    set shoot_date = excluded.shoot_date, city = excluded.city, venue = excluded.venue,",
+"        details = excluded.details, pos = excluded.pos, deleted = excluded.deleted,",
+"        client_rev = excluded.client_rev, updated_at = now()",
+"    where excluded.client_rev > e.client_rev",
+"       or (excluded.client_rev = e.client_rev and excluded.deleted and not e.deleted);",
+"",
+"  -- ответ авторитетен для отправленных строк",
+"  return query select * from public.events",
+"    where user_id = uid and id in (select x->>'id' from jsonb_array_elements(payload) x);",
+"end $$;",
+"",
+"grant execute on function public.push_events(jsonb) to authenticated;"
+].join("\n");
 
-  var events = [];
-  var viewYear, viewMonth;
-  var selectedDate = null;
-  var editingId = null;
+var S = {
+  events:[], view:'calendar', y:0, m:0, selected:null, drawerId:null,
+  q:'', city:'', period:'all', sort:'date-asc', showDeleted:false,
+  theme:'dark', density:'cozy', selection:{}, views:[], activeView:null,
+  sb:null, cfg:null, session:null, authed:null, migration:null,
+  status:'local', lastSync:0, dirty:false, corrupt:false, animate:true,
+  sdkPromise:null, justDragged:0, banners:{}
+};
 
-  // Утилиты
-  function pad(n) { return String(n).length < 2 ? '0' + n : String(n); }
-  function makeKey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
-  function todayKey() {
-    var t = new Date();
-    return makeKey(t.getFullYear(), t.getMonth(), t.getDate());
-  }
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-  function escapeHtml(str) {
-    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+function $(id){return document.getElementById(id);}
+function pad(n){return n<10?'0'+n:''+n;}
+function keyOf(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+function todayKey(){var t=new Date();return keyOf(t.getFullYear(),t.getMonth(),t.getDate());}
+function parseKey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function shiftKey(k,days){var d=parseKey(k);d.setDate(d.getDate()+days);return keyOf(d.getFullYear(),d.getMonth(),d.getDate());}
+function dayDiff(a,b){return Math.round((parseKey(a)-parseKey(b))/86400000);}
+function human(k){var d=parseKey(k);return d.getDate()+' '+MONTHS_GEN[d.getMonth()]+' '+d.getFullYear();}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function plural(n,a,b,c){var m=n%100;if(m>10&&m<20)return c;var k=n%10;return k===1?a:(k>1&&k<5?b:c);}
+function msg(e){return e&&e.message?e.message:(typeof e==='string'?e:'неизвестная ошибка');}
+
+function normEvent(e){
+  if(!e||typeof e!=='object'||!e.id) return null;
+  if(typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return null;
+  var p=e.date.split('-'),y=+p[0],m=+p[1],d=+p[2],dt=new Date(y,m-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d) return null;
+  return {id:String(e.id),date:e.date,city:String(e.city||'').slice(0,120),
+    venue:String(e.venue||'').slice(0,200),details:String(e.details||'').slice(0,4000),
+    pos:Number(e.pos)||0,deleted:!!e.deleted,updatedAt:Number(e.updatedAt)||0};
+}
+function mergeEvents(a,b){
+  var map={};
+  [a,b].forEach(function(list){
+    (list||[]).forEach(function(raw){
+      var e=normEvent(raw); if(!e) return;
+      var cur=has(map,e.id)?map[e.id]:null;
+      if(!cur||e.updatedAt>cur.updatedAt||
+        (e.updatedAt===cur.updatedAt&&e.deleted&&!cur.deleted)) map[e.id]=e;
     });
+  });
+  return Object.keys(map).map(function(k){return map[k];});
+}
+function readRaw(){try{return localStorage.getItem(K.events);}catch(e){return null;}}
+function parseRaw(raw){
+  var d=JSON.parse(raw);
+  var a=Array.isArray(d)?d:(d&&Array.isArray(d.events)?d.events:null);
+  if(!a) throw new Error('неверный формат базы');
+  return a;
+}
+function loadEvents(){
+  var raw=readRaw(); if(!raw) return [];
+  try{ return mergeEvents(parseRaw(raw),[]); }
+  catch(err){
+    try{localStorage.setItem(K.events+':corrupt:'+Date.now(),raw);}catch(e){}
+    S.corrupt=true;
+    setBanner('corrupt','danger','<b>База повреждена.</b> Сырые данные отложены отдельно и не перезаписаны. Восстанови из файла бэкапа.',false);
+    return [];
   }
-
-  function checkIncognito() {
-    try {
-      var test = '__test_incognito__';
-      localStorage.setItem(test, test);
-      localStorage.removeItem(test);
-    } catch(e) { incognitoAlert.hidden = false; }
+}
+function writePayload(list){
+  if(S.corrupt){
+    setBanner('corrupt','danger','<b>Запись заблокирована.</b> Сначала восстанови базу из файла — иначе повреждённые данные будут перезаписаны.',false);
+    return false;
   }
-
-  function checkBackupReminder() {
-    if (events.length === 0) return;
-    var lastBackup = localStorage.getItem(BACKUP_KEY);
-    if (!lastBackup) { backupAlert.hidden = false; return; }
-    var diffDays = (Date.now() - parseInt(lastBackup, 10)) / (1000 * 60 * 60 * 24);
-    if (diffDays > 7) { backupAlert.hidden = false; }
+  var payload=JSON.stringify({version:V,savedAt:Date.now(),events:list});
+  try{
+    localStorage.setItem(K.events,payload);
+    if(localStorage.getItem(K.events)!==payload) throw new Error('проверка записи не прошла');
+    S.dirty=false; clearBanner('storage'); return true;
+  }catch(err){
+    S.dirty=true;
+    setBanner('storage','danger','<b>Не сохранено на устройство.</b> Данные только в памяти. Не закрывай вкладку — нажми «Бэкап». ('+esc(msg(err))+')',false);
+    return false;
   }
+}
+function persistEvents(){return writePayload(S.events);}
+function saveEvents(){
+  var fresh=[],raw=readRaw();
+  if(raw){try{fresh=parseRaw(raw);}catch(e){fresh=[];}}
+  S.events=mergeEvents(fresh,S.events);
+  return writePayload(S.events);
+}
+function pending(){try{var a=JSON.parse(localStorage.getItem(K.pending));return Array.isArray(a)?a:[];}catch(e){return [];}}
+function setPending(a){try{localStorage.setItem(K.pending,JSON.stringify(a));}catch(e){}}
+function queue(ids){
+  var p=pending();
+  ids.forEach(function(id){if(p.indexOf(id)<0)p.push(id);});
+  setPending(p);
+}
+function byId(id){for(var i=0;i<S.events.length;i++){if(S.events[i].id===id)return S.events[i];}return null;}
+function active(){return S.events.filter(function(e){return !e.deleted;});}
 
-  function loadEvents() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
-      var data = JSON.parse(raw);
-      if (!Array.isArray(data)) return [];
-      return data.filter(function (e) {
-        return e && typeof e === 'object' && e.id && typeof e.date === 'string';
-      }).map(function (e) {
-        return { id: String(e.id), date: e.date, city: e.city || '', venue: e.venue || '', details: e.details || '' };
+function commit(rec){
+  S.events=mergeEvents(S.events,[rec]);
+  if(!saveEvents()) return false;
+  queue([rec.id]); scheduleSync(); render(); return true;
+}
+function commitMany(recs){
+  if(!recs.length) return true;
+  S.events=mergeEvents(S.events,recs);
+  if(!saveEvents()) return false;
+  queue(recs.map(function(r){return r.id;})); scheduleSync(); render(); return true;
+}
+function softDelete(ids){
+  var now=Date.now(),snap=[],recs=[];
+  ids.forEach(function(id,i){
+    var e=byId(id); if(!e||e.deleted) return;
+    snap.push(Object.assign({},e));
+    recs.push(Object.assign({},e,{deleted:true,updatedAt:now+i}));
+  });
+  if(!recs.length) return;
+  ids.forEach(function(id){delete S.selection[id];});
+  if(S.drawerId&&ids.indexOf(S.drawerId)>=0) closeDrawer();
+  if(!commitMany(recs)) return;
+  showUndo(snap,'Удалено '+recs.length+' '+plural(recs.length,'съёмка','съёмки','съёмок'));
+}
+function restore(snap){
+  var now=Date.now();
+  var recs=snap.map(function(e,i){return Object.assign({},e,{updatedAt:now+i});});
+  recs.forEach(function(r){delete S.selection[r.id];});
+  if(commitMany(recs)) toast('success','Возвращено','Записи восстановлены и снова в очереди на отправку.');
+}
+
+function loadSDK(){
+  if(window.supabase&&window.supabase.createClient) return Promise.resolve();
+  if(S.sdkPromise) return S.sdkPromise;
+  S.sdkPromise=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.async=true;
+    var t=setTimeout(function(){S.sdkPromise=null;rej(new Error('таймаут загрузки библиотеки'));},15000);
+    s.onload=function(){clearTimeout(t);
+      (window.supabase&&window.supabase.createClient)?res():rej(new Error('библиотека не инициализирована'));};
+    s.onerror=function(){clearTimeout(t);S.sdkPromise=null;
+      rej(new Error('CDN недоступен — локальный режим продолжает работать'));};
+    document.head.appendChild(s);
+  });
+  return S.sdkPromise;
+}
+function setStatus(s,detail){
+  S.status=s;
+  var map={local:'Локально',connecting:'Подключение…',syncing:'Синхронизация…',
+    synced:'Синхронизировано',queue:'В очереди: '+pending().length,offline:'Офлайн',
+    error:'Ошибка синхронизации'};
+  var pill=$('syncPill');
+  pill.dataset.s=s;
+  $('syncText').textContent=map[s]||s;
+  pill.title=detail||(s==='local'?'Данные только в этом браузере. Нажми, чтобы настроить сервер.':'Нажми, чтобы синхронизировать');
+  renderSyncCard(); renderStats();
+}
+async function connect(url,key,silent){
+  url=(url||'').trim().replace(/\/+$/,''); key=(key||'').trim();
+  if(!/^https:\/\/[^\s]+$/i.test(url)){toast('danger','Неверный адрес','Нужен https://xxxx.supabase.co');return;}
+  if(key.length<20){toast('danger','Неверный ключ','Скопируй publishable / anon ключ из Settings → API');return;}
+  setStatus('connecting');
+  try{
+    await loadSDK();
+    var sb=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    S.sb=sb; S.cfg={url:url,key:key};
+    try{localStorage.setItem(K.cfg,JSON.stringify(S.cfg));}catch(e){}
+    var r=await sb.auth.getSession();
+    if(r.error) throw r.error;
+    S.session=r.data.session||null;
+    sb.auth.onAuthStateChange(function(_evt,session){
+      S.session=session;
+      if(session) afterAuth(); else {S.authed=null;renderSyncCard();}
+    });
+    renderSettings();
+    if(S.session){ await afterAuth(); }
+    else{ setStatus('local'); if(!silent) toast('info','Проект подключён','Теперь войди в аккаунт — и база уедет на сервер.'); }
+  }catch(err){
+    S.sb=null; setStatus('error',msg(err));
+    toast('danger','Подключение не удалось',msg(err));
+  }
+  renderSyncCard();
+}
+function disconnect(){
+  S.sb=null;S.session=null;S.authed=null;S.migration=null;S.cfg=null;
+  try{localStorage.removeItem(K.cfg);}catch(e){}
+  $('sbUrl').value='';$('sbKey').value='';
+  setStatus('local'); renderSettings();
+  toast('info','Отключено','Работаем на локальной копии. Данные на устройстве сохранены.');
+}
+async function afterAuth(){
+  if(!S.session||!S.sb) return;
+  var uidv=S.session.user.id;
+  if(S.authed===uidv) return;
+  S.authed=uidv;
+  var mk=K.migrated+'.'+uidv, done=null;
+  try{done=localStorage.getItem(mk);}catch(e){}
+  var count=S.events.length;
+  if(!done&&count>0){
+    S.migration={uid:uidv,count:count,key:mk};
+    setStatus('local'); renderSyncCard();
+    toast('warn','Нужно решение по переносу','Локальных записей: '+count+'. Выбери в блоке «Хранилище», что сделать.');
+    return;
+  }
+  try{localStorage.setItem(mk,'1');}catch(e){}
+  await sync();
+}
+function migrateTransfer(){
+  if(!S.migration) return;
+  queue(S.events.map(function(e){return e.id;}));
+  try{localStorage.setItem(S.migration.key,'1');}catch(e){}
+  S.migration=null; renderSyncCard(); sync();
+}
+function migrateServer(){
+  if(!S.migration) return;
+  snapshot('before-server');
+  S.events=[]; setPending([]); S.selection={}; persistEvents();
+  try{localStorage.setItem(S.migration.key,'1');}catch(e){}
+  S.migration=null; renderSyncCard(); sync();
+}
+async function signIn(up){
+  if(!S.sb){toast('danger','Сначала подключение','Укажи URL и ключ проекта');return;}
+  var email=$('sbEmail').value.trim(), pass=$('sbPass').value;
+  if(!email||!pass){toast('warn','Нужны почта и пароль','Заполни оба поля');return;}
+  if(up&&pass.length<8){toast('warn','Короткий пароль','Минимум 8 символов');return;}
+  try{
+    setStatus('connecting');
+    var r=up?await S.sb.auth.signUp({email:email,password:pass})
+            :await S.sb.auth.signInWithPassword({email:email,password:pass});
+    if(r.error) throw r.error;
+    if(up&&!r.data.session){
+      setStatus('local');
+      toast('info','Проверь почту','Аккаунт создан. Подтверди адрес письмом, затем войди.');
+      return;
+    }
+    S.session=r.data.session; $('sbPass').value='';
+    toast('success','Вход выполнен',email);
+    await afterAuth();
+  }catch(err){ setStatus('error',msg(err)); toast('danger','Вход не удался',msg(err)); }
+  renderSettings();
+}
+async function signOut(){
+  if(!S.sb) return;
+  try{ await S.sb.auth.signOut(); }catch(e){}
+  snapshot('before-signout');
+  S.session=null;S.authed=null;S.migration=null;S.selection={};
+  S.events=[]; setPending([]); persistEvents();
+  setStatus('local'); render(); renderSettings();
+  toast('info','Вышли','Локальная копия очищена, снимок сохранён на устройстве.');
+}
+
+function toRow(e){return {id:e.id,date:e.date,city:e.city,venue:e.venue,details:e.details,
+  pos:e.pos,deleted:e.deleted,updatedAt:e.updatedAt};}
+function fromRow(r){return normEvent({id:r.id,date:r.shoot_date,city:r.city,venue:r.venue,
+  details:r.details,pos:r.pos,deleted:r.deleted,updatedAt:Number(r.client_rev)});}
+function adopt(rows,sent){
+  var map={};
+  (rows||[]).forEach(function(r){var e=fromRow(r); if(e) map[e.id]=e;});
+  S.events=S.events.map(function(e){
+    var r=has(map,e.id)?map[e.id]:null;
+    return (r&&e.updatedAt===sent[e.id])?r:e;
+  });
+  persistEvents();
+}
+async function pullAll(){
+  var out=[],from=0,page=1000;
+  for(var i=0;i<50;i++){
+    var r=await S.sb.from('events').select('*')
+      .order('shoot_date',{ascending:true}).order('id',{ascending:true}).range(from,from+page-1);
+    if(r.error) throw r.error;
+    var rows=r.data||[];
+    out=out.concat(rows);
+    if(rows.length<page) break;
+    from+=page;
+  }
+  return out;
+}
+var syncing=false,syncTimer=null;
+function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(sync,700);}
+async function sync(){
+  if(!S.sb||!S.session||S.migration||syncing) return;
+  if(navigator.onLine===false){setStatus('offline');return;}
+  syncing=true; setStatus('syncing');
+  try{
+    var p=pending(),guard=0;
+    while(p.length&&guard++<25){
+      var map={}; S.events.forEach(function(e){map[e.id]=e;});
+      var ids=p.slice(0,200);
+      var batch=ids.map(function(id){return has(map,id)?map[id]:null;}).filter(Boolean);
+      if(!batch.length){ setPending(p.filter(function(id){return ids.indexOf(id)<0;})); p=pending(); continue; }
+      var sent={}; batch.forEach(function(e){sent[e.id]=e.updatedAt;});
+      var r=await S.sb.rpc('push_events',{payload:batch.map(toRow)});
+      if(r.error) throw r.error;
+      adopt(r.data,sent);
+      /* снимаем с очереди только те строки, что не изменились за время запроса */
+      var keep=[];
+      pending().forEach(function(id){
+        if(!has(sent,id)){keep.push(id);return;}
+        var cur=byId(id);
+        if(cur&&cur.updatedAt!==sent[id]) keep.push(id);
       });
-    } catch (err) { return []; }
-  }
-
-  function saveEvents() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-    } catch (err) { alert('Ошибка: память переполнена или доступ заблокирован.'); }
-  }
-
-  // Бэкап и восстановление
-  exportBtn.addEventListener('click', function() {
-    if (events.length === 0) { alert('Нет данных для сохранения.'); return; }
-    var dataStr = JSON.stringify(events, null, 2);
-    var blob = new Blob([dataStr], { type: "application/json" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'wedding_backup_' + todayKey() + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    
-    localStorage.setItem(BACKUP_KEY, Date.now().toString());
-    backupAlert.hidden = true;
-    alert('Файл с базой сохранен! Перешлите его себе в Telegram или на iCloud/Google Диск.');
-  });
-
-  importBtn.addEventListener('click', function() { importFile.click(); });
-
-  importFile.addEventListener('change', function(e) {
-    var file = e.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(evt) {
-      try {
-        var imported = JSON.parse(evt.target.result);
-        if (Array.isArray(imported)) {
-          if (confirm('Восстановить данные из файла? События из файла перезапишут текущие с теми же ID, а новые (которых нет в файле) — сохранятся.')) {
-            var newEvents = [];
-            var importedIds = new Set();
-            
-            // Сначала берем данные из файла (они приоритетнее)
-            imported.forEach(function(ev) {
-              if (ev.id && ev.date) {
-                newEvents.push({ 
-                  id: String(ev.id), date: ev.date, city: ev.city || '', venue: ev.venue || '', details: ev.details || '' 
-                });
-                importedIds.add(String(ev.id));
-              }
-            });
-            
-            // Затем добавляем локальные события, которых не было в бэкапе
-            events.forEach(function(ev) {
-              if (!importedIds.has(String(ev.id))) {
-                newEvents.push(ev);
-              }
-            });
-            
-            events = newEvents;
-            saveEvents(); render();
-            alert('Восстановление завершено. Всего событий в базе: ' + events.length);
-          }
-        } else { alert('Неверный формат файла.'); }
-      } catch (err) { alert('Ошибка чтения файла.'); }
-      importFile.value = ''; 
-    };
-    reader.readAsText(file);
-  });
-
-  // Рендер
-  function renderCalendar() {
-    monthTitle.textContent = MONTHS[viewMonth] + ' ' + viewYear;
-    var byDate = {};
-    events.forEach(function (e) { if (!byDate[e.date]) byDate[e.date] = []; byDate[e.date].push(e); });
-
-    var firstDay = new Date(viewYear, viewMonth, 1);
-    var offset = (firstDay.getDay() + 6) % 7;
-    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-    var tKey = todayKey();
-
-    var html = '';
-    for (var i = 0; i < offset; i++) { html += '<div class="day empty" aria-hidden="true"></div>'; }
-
-    for (var d = 1; d <= daysInMonth; d++) {
-      var key = makeKey(viewYear, viewMonth, d);
-      var dayEvents = byDate[key] || [];
-      var dow = new Date(viewYear, viewMonth, d).getDay();
-
-      var cls = 'day';
-      if (dow === 0 || dow === 6) cls += ' weekend';
-      if (key === tKey) cls += ' today';
-      if (key === selectedDate) cls += ' selected';
-      if (dayEvents.length) cls += ' busy';
-
-      var chips = '';
-      var shown = dayEvents.slice(0, 2);
-      for (var j = 0; j < shown.length; j++) {
-        chips += '<span class="chip">' + escapeHtml(shown[j].city) + '</span>';
-      }
-      if (dayEvents.length > 2) { chips += '<span class="chip more">+' + (dayEvents.length - 2) + '</span>'; }
-
-      html += '<div class="' + cls + '" data-date="' + key + '" role="button" tabindex="0">' +
-                '<div class="day-head"><span class="day-num">' + d + '</span>' +
-                (dayEvents.length ? '<span class="day-badge">' + dayEvents.length + '</span>' : '') + '</div>' +
-                '<div class="day-chips">' + chips + '</div>' +
-                '<button class="day-add" type="button" aria-label="Добавить">+</button></div>';
+      setPending(keep);
+      p=pending();
     }
-    daysGrid.innerHTML = html;
-  }
-
-  function renderPanel() {
-    if (!selectedDate) { dayPanel.hidden = true; return; }
-    dayPanel.hidden = false;
-
-    var parts = selectedDate.split('-');
-    var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
-    var dow = new Date(y, m - 1, d).getDay();
-    panelTitle.textContent = d + ' ' + MONTHS_GEN[m - 1] + ' ' + y + ', ' + WEEKDAYS[dow];
-
-    var list = events.filter(function (e) { return e.date === selectedDate; });
-    if (list.length === 0) {
-      panelEvents.innerHTML = '<p class="panel-empty">На этот день пока нет событий.</p>';
-      return;
-    }
-
-    var html = '';
-    for (var i = 0; i < list.length; i++) {
-      var e = list[i];
-      html += '<div class="event-item" data-id="' + escapeHtml(e.id) + '">' +
-                '<div><div class="event-city">' + escapeHtml(e.city) + '</div>' +
-                '<div class="event-venue">' + escapeHtml(e.venue) + '</div>' +
-                (e.details ? '<div class="event-details">' + escapeHtml(e.details) + '</div>' : '') + '</div>' +
-                '<span class="event-edit" aria-hidden="true">✎</span></div>';
-    }
-    panelEvents.innerHTML = html;
-  }
-
-  function render() { renderCalendar(); renderPanel(); }
-
-  // Модальное окно
-  function openModal(dateStr, id) {
-    editingId = id || null;
-    var ev = null;
-    if (editingId) {
-      for (var i = 0; i < events.length; i++) {
-        if (events[i].id === editingId) { ev = events[i]; break; }
-      }
-      if (!ev) editingId = null;
-    }
-
-    modalTitle.textContent = ev ? 'Редактировать событие' : 'Новое событие';
-    fDate.value = ev ? ev.date : (dateStr || todayKey());
-    fCity.value = ev ? ev.city : '';
-    fVenue.value = ev ? ev.venue : '';
-    fDetails.value = ev ? (ev.details || '') : '';
-    deleteBtn.hidden = !ev;
-
-    modalOverlay.hidden = false;
-    document.body.classList.add('modal-open');
-    setTimeout(function () { if (ev) { fCity.focus(); fCity.select(); } else { fCity.focus(); } }, 60);
-  }
-
-  function closeModal() {
-    modalOverlay.hidden = true;
-    document.body.classList.remove('modal-open');
-    editingId = null;
-    eventForm.reset();
-  }
-
-  // Слушатели
-  daysGrid.addEventListener('click', function (e) {
-    var addEl = e.target.closest ? e.target.closest('.day-add') : null;
-    if (addEl) {
-      e.stopPropagation();
-      var cellAdd = addEl.closest('.day');
-      if (cellAdd) openModal(cellAdd.dataset.date, null);
-      return;
-    }
-    var cell = e.target.closest ? e.target.closest('.day') : null;
-    if (!cell || cell.classList.contains('empty')) return;
-
-    var key = cell.dataset.date;
-    selectedDate = (selectedDate === key) ? null : key;
+    var rows=await pullAll();
+    S.events=mergeEvents(S.events,rows.map(fromRow).filter(Boolean));
+    persistEvents();
+    S.lastSync=Date.now();
     render();
-    if (selectedDate) {
-      setTimeout(function () { dayPanel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
+    setStatus(pending().length?'queue':'synced');
+  }catch(err){
+    setStatus('error',msg(err));
+    toast('danger','Синхронизация не удалась',msg(err)+' — записи остались в очереди.');
+  }finally{ syncing=false; }
+}
+
+function filtered(){
+  var t=todayKey(),q=S.q.trim().toLowerCase();
+  var list=S.events.filter(function(e){
+    if(S.showDeleted?!e.deleted:e.deleted) return false;
+    if(S.city&&e.city!==S.city) return false;
+    if(S.period==='upcoming'&&e.date<t) return false;
+    if(S.period==='past'&&e.date>=t) return false;
+    if(S.period==='30'&&(e.date<t||dayDiff(e.date,t)>30)) return false;
+    if(S.period==='month'&&(parseKey(e.date).getFullYear()!==S.y||parseKey(e.date).getMonth()!==S.m)) return false;
+    if(q){
+      var hay=(e.city+' '+e.venue+' '+e.details+' '+e.date).toLowerCase();
+      if(hay.indexOf(q)<0) return false;
     }
+    return true;
   });
-
-  panelClose.addEventListener('click', function () { selectedDate = null; render(); });
-  panelAdd.addEventListener('click', function () { if (selectedDate) openModal(selectedDate, null); });
-  panelEvents.addEventListener('click', function (e) {
-    var item = e.target.closest ? e.target.closest('.event-item') : null;
-    if (!item) return;
-    openModal(selectedDate, item.dataset.id);
+  var s=S.sort;
+  list.sort(function(a,b){
+    if(s==='city') return a.city.localeCompare(b.city,'ru')||a.date.localeCompare(b.date);
+    if(s==='updated') return b.updatedAt-a.updatedAt;
+    if(s==='date-desc') return b.date.localeCompare(a.date)||a.pos-b.pos;
+    return a.date.localeCompare(b.date)||a.pos-b.pos||a.city.localeCompare(b.city,'ru');
   });
+  return list;
+}
+function dayAll(k){
+  return S.events.filter(function(e){return e.date===k&&!e.deleted;})
+    .sort(function(a,b){return a.pos-b.pos||a.updatedAt-b.updatedAt;});
+}
+function dayEvents(k){
+  return filtered().filter(function(e){return e.date===k;})
+    .sort(function(a,b){return a.pos-b.pos||a.updatedAt-b.updatedAt;});
+}
+function filtersActive(){return !!(S.q||S.city||S.period!=='all'||S.showDeleted);}
 
-  function changeMonth(delta) {
-    viewMonth += delta;
-    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-    selectedDate = null;
-    render();
+function render(){
+  renderCityOptions(); renderViews(); renderCalendar(); renderAgenda();
+  renderDay(); renderStats(); renderSeason(); renderSyncCard(); renderBulk();
+}
+function renderCityOptions(){
+  var sel=$('filterCity'),cur=S.city;
+  var pool=S.showDeleted?S.events.filter(function(e){return e.deleted;}):active();
+  var cities={}; pool.forEach(function(e){if(e.city)cities[e.city]=1;});
+  var names=Object.keys(cities).sort(function(a,b){return a.localeCompare(b,'ru');});
+  var html='<option value="">все</option>'+names.map(function(c){
+    return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+  if(sel.innerHTML!==html) sel.innerHTML=html;
+  sel.value=names.indexOf(cur)>=0?cur:'';
+  if(sel.value!==cur) S.city=sel.value;
+}
+function renderCalendar(){
+  $('calendarWrap').hidden=S.view!=='calendar';
+  $('agendaWrap').hidden=S.view!=='agenda';
+  $('viewCalendar').setAttribute('aria-pressed',S.view==='calendar');
+  $('viewAgenda').setAttribute('aria-pressed',S.view==='agenda');
+  $('monthTitle').innerHTML=esc(MONTHS[S.m])+' <span class="yr">'+S.y+'</span>';
+
+  var list=filtered(),byDate={};
+  list.forEach(function(e){(byDate[e.date]=byDate[e.date]||[]).push(e);});
+  var first=new Date(S.y,S.m,1),offset=(first.getDay()+6)%7;
+  var dim=new Date(S.y,S.m+1,0).getDate(),t=todayKey();
+  var html='',i,idx=0;
+  for(i=0;i<offset;i++) html+='<div class="cell empty" aria-hidden="true"></div>';
+  for(i=1;i<=dim;i++){
+    var k=keyOf(S.y,S.m,i),evs=byDate[k]||[],dow=new Date(S.y,S.m,i).getDay();
+    var live=evs.filter(function(e){return !e.deleted;});
+    var cls='cell';
+    if(dow===0||dow===6) cls+=' we';
+    if(k<t) cls+=' past';
+    if(live.length) cls+=' busy';
+    if(live.length>1) cls+=' clash';
+    if(k===t) cls+=' today';
+    if(k===S.selected) cls+=' sel';
+    var chips='';
+    evs.slice(0,2).forEach(function(e){
+      chips+='<span class="chip'+(e.deleted?' del':'')+'">'+esc(e.city||'—')+'</span>';});
+    if(evs.length>2) chips+='<span class="chip more">+'+(evs.length-2)+'</span>';
+    html+='<div class="'+cls+'" data-date="'+k+'" style="--i:'+(idx++)+'" role="button" tabindex="0" '+
+      'aria-label="'+esc(human(k)+', съёмок: '+live.length)+'">'+
+      '<div class="hd"><span class="n">'+i+'</span>'+
+      (evs.length?'<span class="badge">'+evs.length+'</span>':'')+'</div>'+
+      '<div class="chips">'+chips+'</div>'+
+      '<button class="plus" type="button" data-add="'+k+'" aria-label="Добавить съёмку на '+esc(human(k))+'">＋</button></div>';
   }
-  prevBtn.addEventListener('click', function () { changeMonth(-1); });
-  nextBtn.addEventListener('click', function () { changeMonth(1); });
-  todayBtn.addEventListener('click', function () {
-    var t = new Date(); viewYear = t.getFullYear(); viewMonth = t.getMonth(); selectedDate = null; render();
+  var grid=$('grid');
+  grid.className='grid'+(S.animate?' anim':'');
+  grid.innerHTML=html;
+  S.animate=false;
+}
+function renderAgenda(){
+  var list=filtered(),t=todayKey(),counts={};
+  active().forEach(function(e){counts[e.date]=(counts[e.date]||0)+1;});
+  $('listSummary').textContent=list.length+' '+plural(list.length,'запись','записи','записей')+
+    (filtersActive()?' · фильтры включены':'')+(S.showDeleted?' · корзина':'');
+  if(!list.length){
+    $('list').innerHTML='<div class="empty-state"><div class="big">◎</div><p>'+
+      (S.showDeleted?'Корзина пуста.':'Ничего не найдено. Измени фильтры или добавь съёмку.')+'</p>'+
+      '<button class="btn primary" type="button" data-act="new">＋ Добавить съёмку</button></div>';
+    $('selAll').checked=false;
+    return;
+  }
+  var pend={},p=pending(); p.forEach(function(id){pend[id]=1;});
+  var html='';
+  list.forEach(function(e){
+    var d=parseKey(e.date),dow=d.getDay(),sel=!!S.selection[e.id];
+    var tags='';
+    if(has(pend,e.id)&&S.session) tags+='<span class="tag pending">не отправлено</span>';
+    if(!e.deleted&&counts[e.date]>1) tags+='<span class="tag clash">накладка</span>';
+    if(e.date<t&&!e.deleted) tags+='<span class="tag past">прошло</span>';
+    html+='<div class="row'+(sel?' selected':'')+(e.deleted?' gone':'')+'" data-id="'+esc(e.id)+'">'+
+      '<input type="checkbox" class="cb" data-sel="'+esc(e.id)+'"'+(sel?' checked':'')+' aria-label="Выбрать запись">'+
+      '<div class="dt'+((dow===0||dow===6)?' we':'')+'"><b>'+d.getDate()+'</b><span>'+MONTHS_SHORT[d.getMonth()]+'</span></div>'+
+      '<div class="main"><div class="city">'+esc(e.city||'—')+' '+tags+'</div>'+
+      '<div class="venue">'+esc(e.venue||'')+'</div>'+
+      (e.details?'<div class="det">'+esc(e.details)+'</div>':'')+'</div>'+
+      '<div class="acts">'+
+      (e.deleted?'<button class="btn sm cool" type="button" data-restore="'+esc(e.id)+'">Вернуть</button>'
+                :'<button class="btn sm ghost" type="button" data-open="'+esc(e.id)+'">Открыть</button>')+
+      '</div></div>';
   });
-  addBtn.addEventListener('click', function () { openModal(selectedDate || todayKey(), null); });
+  $('list').innerHTML=html;
+  $('selAll').checked=list.length>0&&list.every(function(e){return S.selection[e.id];});
+}
+function renderBulk(){
+  var ids=Object.keys(S.selection).filter(function(id){return S.selection[id]&&byId(id);});
+  $('bulkbar').hidden=ids.length===0||S.view!=='agenda';
+  $('bulkCount').textContent=ids.length;
+  if(!$('bulkDate').value) $('bulkDate').value=S.selected||todayKey();
+}
+function renderDay(){
+  if(!S.selected){
+    $('dayTitle').textContent='День не выбран';
+    $('dayWeek').textContent='нажми на дату в календаре';
+    $('evlist').innerHTML='<div class="empty-state" style="padding:26px 8px"><div class="big">▦</div>'+
+      '<p style="font-size:12.5px">Выбери день — покажу съёмки, порядок и накладки.</p></div>';
+    $('dayClose').hidden=true;$('dayAdd').hidden=true;$('dayHint').hidden=true;$('dayClash').hidden=true;
+    return;
+  }
+  var d=parseKey(S.selected),evs=dayEvents(S.selected);
+  var liveCount=dayAll(S.selected).length;
+  $('dayTitle').textContent=human(S.selected);
+  $('dayWeek').textContent=WEEK[d.getDay()]+(S.selected===todayKey()?' · сегодня':'');
+  $('dayClose').hidden=false;$('dayAdd').hidden=false;
+  $('dayHint').hidden=liveCount<2;
+  $('dayClash').hidden=liveCount<2;
+  if(liveCount>1) $('dayClashText').innerHTML='<b>'+liveCount+' съёмки в один день.</b> Проверь, не накладка ли — две свадьбы физически не снять.';
+  if(!evs.length){
+    $('evlist').innerHTML='<div class="empty-state" style="padding:22px 8px"><p style="font-size:12.5px;margin:0">'+
+      (liveCount?'Съёмки этого дня скрыты фильтрами.':'На этот день съёмок нет.')+'</p></div>';
+    return;
+  }
+  var html='';
+  evs.forEach(function(e,i){
+    html+='<div class="ev" draggable="'+(e.deleted?'false':'true')+'" data-id="'+esc(e.id)+'">'+
+      '<span class="grip" aria-hidden="true">⠿</span>'+
+      '<div class="body"><div class="c">'+esc(e.city||'—')+(e.deleted?' <span class="tag past">удалено</span>':'')+'</div>'+
+      '<div class="v">'+esc(e.venue||'')+'</div>'+
+      (e.details?'<div class="d">'+esc(e.details)+'</div>':'')+'</div>'+
+      '<div class="ord">'+
+      '<button type="button" data-move="'+esc(e.id)+'" data-dir="-1"'+(i===0||e.deleted?' disabled':'')+' aria-label="Выше">▲</button>'+
+      '<button type="button" data-move="'+esc(e.id)+'" data-dir="1"'+(i===evs.length-1||e.deleted?' disabled':'')+' aria-label="Ниже">▼</button>'+
+      '</div></div>';
+  });
+  $('evlist').innerHTML=html;
+}
+function renderStats(){
+  var list=active(),t=todayKey();
+  var inMonth=list.filter(function(e){var d=parseKey(e.date);return d.getFullYear()===S.y&&d.getMonth()===S.m;});
+  var cities={}; inMonth.forEach(function(e){cities[e.city]=1;});
+  var future=list.filter(function(e){return e.date>=t;}).sort(function(a,b){return a.date.localeCompare(b.date);});
+  $('stMonth').textContent=inMonth.length;
+  $('stCities').textContent=Object.keys(cities).length;
+  $('stNext').textContent=future.length?dayDiff(future[0].date,t):'—';
+  $('stQueue').textContent=pending().length;
+}
+function renderSeason(){
+  var counts=new Array(12).fill(0);
+  active().forEach(function(e){var d=parseKey(e.date);if(d.getFullYear()===S.y)counts[d.getMonth()]++;});
+  var max=Math.max.apply(null,counts.concat([1]));
+  $('seasonYear').textContent=S.y;
+  var html='';
+  for(var i=0;i<12;i++){
+    var ratio=counts[i]/max;
+    var hue=SEASON_HUES[Math.min(SEASON_HUES.length-1,Math.floor(ratio*(SEASON_HUES.length-1)+.001))];
+    var h=Math.max(3,Math.round(ratio*74));
+    html+='<div class="b'+(i===S.m?' cur':'')+'" title="'+MONTHS[i]+': '+counts[i]+'">'+
+      '<span class="v">'+counts[i]+'</span>'+
+      '<span class="bar" style="height:'+h+'px;background:linear-gradient(180deg,var('+hue+'),color-mix(in srgb,var('+hue+') 45%,transparent))"></span>'+
+      '<span class="m">'+MONTHS_SHORT[i]+'</span></div>';
+  }
+  $('season').innerHTML=html;
+}
+function renderViews(){
+  $('viewChips').innerHTML=S.views.map(function(v){
+    return '<span class="vchip'+(S.activeView===v.id?' active':'')+'" data-view="'+esc(v.id)+'" role="button" tabindex="0">'+
+      esc(v.name)+'<span class="x" data-delview="'+esc(v.id)+'" title="Удалить вид">✕</span></span>';
+  }).join('');
+}
+function renderSyncCard(){
+  var p=pending().length,html='';
+  if(S.migration){
+    html+='<div class="banner warn" style="margin-bottom:12px"><span>⇪</span><span><b>Перенос локальной базы.</b> На устройстве '+
+      S.migration.count+' '+plural(S.migration.count,'запись','записи','записей')+'. Что сделать?</span></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="mig-up">Перенести на сервер</button>'+
+      '<button class="btn sm ghost" type="button" data-act="mig-down">Взять базу с сервера</button></div>';
+    $('syncCard').innerHTML=html; return;
+  }
+  html+='<div class="syncline"><span>Режим</span><b style="color:var(--'+
+    (S.session?'green':'amber')+')">'+(S.session?'Сервер + устройство':'Только устройство')+'</b></div>';
+  if(S.session) html+='<div class="syncline"><span>Аккаунт</span><b class="mono">'+esc(S.session.user.email||'—')+'</b></div>';
+  html+='<div class="syncline"><span>Не отправлено</span><b style="color:var(--'+(p?'violet':'muted')+')">'+p+'</b></div>';
+  html+='<div class="syncline"><span>Записей всего</span><b>'+S.events.length+' <span style="color:var(--muted);font-weight:400">(удалено '+
+    S.events.filter(function(e){return e.deleted;}).length+')</span></b></div>';
+  html+='<div class="syncline"><span>Последняя синхронизация</span><b class="mono">'+
+    (S.lastSync?new Date(S.lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'—')+'</b></div>';
+  var last=null; try{last=localStorage.getItem(K.backup);}catch(e){}
+  html+='<div class="syncline"><span>Последний бэкап-файл</span><b class="mono">'+
+    (last?new Date(+last).toLocaleDateString('ru-RU'):'никогда')+'</b></div>';
+  html+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+    (S.session?'<button class="btn sm primary" type="button" data-act="sync">Синхронизировать</button>':'')+
+    '<button class="btn sm ghost" type="button" data-act="settings">'+(S.cfg?'Настройки хранилища':'Подключить сервер')+'</button>'+
+    '<button class="btn sm ghost" type="button" data-act="export">Бэкап</button></div>';
+  $('syncCard').innerHTML=html;
+}
+function renderSettings(){
+  $('authBox').hidden=!S.sb||!!S.session;
+  $('sessionBox').hidden=!S.session;
+  if(S.session){
+    $('sessionBox').innerHTML='<div class="syncline"><span>Вход выполнен</span><b class="mono">'+
+      esc(S.session.user.email||'')+'</b></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="btn sm primary" type="button" data-act="sync">Синхронизировать сейчас</button>'+
+      '<button class="btn sm danger" id="btnSignOut" type="button">Выйти и стереть локальную копию</button></div>';
+    var so=$('btnSignOut'); if(so) so.addEventListener('click',signOut);
+  }
+  if(S.cfg){$('sbUrl').value=S.cfg.url;$('sbKey').value=S.cfg.key;}
+  var snaps=[];
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+    if(k&&k.indexOf(K.events+':')===0) snaps.push(k);}}catch(e){}
+  $('snapshotInfo').textContent=snaps.length
+    ? 'Аварийных снимков на устройстве: '+snaps.length+'. Они создаются перед импортом, переносом и выходом.'
+    : 'Аварийных снимков пока нет.';
+}
 
-  eventForm.addEventListener('submit', function (e) {
+function setBanner(id,type,html,dismissible){
+  S.banners[id]={type:type,html:html,dismissible:dismissible!==false};
+  paintBanners();
+}
+function clearBanner(id){delete S.banners[id];paintBanners();}
+function paintBanners(){
+  var html='';
+  Object.keys(S.banners).forEach(function(id){
+    var b=S.banners[id];
+    html+='<div class="banner '+b.type+'"><span>'+(b.type==='danger'?'⛔':b.type==='warn'?'⚠':'ℹ')+'</span><span>'+b.html+'</span>'+
+      (b.dismissible?'<button class="bx" type="button" data-banner="'+id+'" aria-label="Скрыть">✕</button>':'')+'</div>';
+  });
+  $('banners').innerHTML=html;
+}
+function toast(type,title,text){
+  var el=document.createElement('div');
+  el.className='toast '+type;
+  el.innerHTML='<div class="t"><b>'+esc(title)+'</b>'+esc(text||'')+'</div>'+
+    '<button class="bx" type="button" style="background:none;border:none;color:inherit;cursor:pointer;opacity:.6" aria-label="Закрыть">✕</button>';
+  el.querySelector('button').addEventListener('click',function(){drop(el);});
+  $('toasts').appendChild(el);
+  setTimeout(function(){drop(el);},5200);
+  return el;
+}
+function drop(el){if(!el.parentNode)return;el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},200);}
+function showUndo(snap,label){
+  var el=document.createElement('div');
+  el.className='toast warn undo';
+  el.innerHTML='<div class="t"><b>'+esc(label)+'</b>Можно вернуть в течение 8 секунд.</div>'+
+    '<button class="btn sm" type="button">Вернуть</button><span class="prog"></span>';
+  var timer=setTimeout(function(){drop(el);},8000);
+  el.querySelector('button').addEventListener('click',function(){clearTimeout(timer);drop(el);restore(snap);});
+  $('toasts').appendChild(el);
+}
+
+function openDrawer(id,dateStr){
+  S.drawerId=id||null;
+  var e=id?byId(id):null;
+  if(id&&!e) S.drawerId=null;
+  $('drawerTitle').textContent=e?(e.deleted?'Корзина · '+e.city:'Съёмка · '+e.city):'Новая съёмка';
+  $('evDate').value=e?e.date:(dateStr||S.selected||todayKey());
+  $('evCity').value=e?e.city:'';
+  $('evVenue').value=e?e.venue:'';
+  $('evDetails').value=e?e.details:'';
+  $('charCount').textContent=($('evDetails').value||'').length;
+  $('btnDelete').hidden=!e||e.deleted;
+  $('btnDup').hidden=!e||e.deleted;
+  $('btnRestore').hidden=!(e&&e.deleted);
+  ['fldDate','fldCity','fldVenue'].forEach(function(f){
+    $(f).classList.remove('bad');$(f).querySelector('.err').hidden=true;});
+  var meta=$('evMeta');
+  if(e){
+    meta.hidden=false;
+    meta.textContent='id '+e.id+' · изменено '+new Date(e.updatedAt).toLocaleString('ru-RU')+
+      (pending().indexOf(e.id)>=0?' · в очереди на отправку':' · отправлено')+
+      (e.deleted?' · удалена, сохранение вернёт запись':'');
+  } else meta.hidden=true;
+  $('drawer').hidden=false;$('scrim').hidden=false;document.body.classList.add('locked');
+  setTimeout(function(){(e?$('evCity'):$('evDate')).focus();},70);
+}
+function closeDrawer(){
+  $('drawer').hidden=true;
+  if($('settingsWrap').hidden){$('scrim').hidden=true;document.body.classList.remove('locked');}
+  S.drawerId=null;
+}
+function validate(){
+  var ok=true;
+  var d=$('evDate').value,c=$('evCity').value.trim(),v=$('evVenue').value.trim();
+  var valid=!!d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!!normEvent({id:'x',date:d});
+  [['fldDate',valid],['fldCity',!!c],['fldVenue',!!v]].forEach(function(p){
+    var f=$(p[0]);f.classList.toggle('bad',!p[1]);f.querySelector('.err').hidden=p[1];
+    if(!p[1]&&ok){f.querySelector('input').focus();ok=false;}
+  });
+  return ok;
+}
+function nextPos(date){
+  var max=0;
+  S.events.forEach(function(e){if(e.date===date&&!e.deleted&&e.pos>max)max=e.pos;});
+  return max+10;
+}
+function saveDrawer(){
+  if(!validate()) return;
+  var date=$('evDate').value,city=$('evCity').value.trim(),
+      venue=$('evVenue').value.trim(),details=$('evDetails').value.slice(0,4000);
+  var old=S.drawerId?byId(S.drawerId):null;
+  var rec={id:old?old.id:uid(),date:date,city:city,venue:venue,details:details,
+    pos:old?old.pos:nextPos(date),deleted:false,updatedAt:Date.now()};
+  if(!commit(rec)){toast('danger','Не сохранено','Запись осталась в памяти. Сделай бэкап, не закрывая вкладку.');return;}
+  closeDrawer();
+  var d=parseKey(date);S.y=d.getFullYear();S.m=d.getMonth();S.selected=date;S.animate=true;
+  render();
+  toast('success',old?'Изменения сохранены':'Съёмка добавлена',human(date)+' · '+city);
+}
+function duplicate(){
+  var e=byId(S.drawerId); if(!e) return;
+  var rec=Object.assign({},e,{id:uid(),pos:nextPos(e.date),deleted:false,updatedAt:Date.now()});
+  if(!commit(rec)) return;
+  closeDrawer();render();
+  toast('success','Дубликат создан','Открой его и поправь детали.');
+}
+
+function reorder(date,fromId,toId,before){
+  var ids=dayAll(date).map(function(e){return e.id;});
+  var i=ids.indexOf(fromId); if(i<0) return;
+  ids.splice(i,1);
+  var j=ids.indexOf(toId); if(j<0) j=ids.length;
+  ids.splice(before?j:j+1,0,fromId);
+  var now=Date.now(),recs=[];
+  ids.forEach(function(id,k){
+    var e=byId(id);
+    if(e&&e.pos!==k*10) recs.push(Object.assign({},e,{pos:k*10,updatedAt:now+k}));
+  });
+  if(recs.length) commitMany(recs);
+}
+function moveStep(id,dir){
+  var e=byId(id); if(!e||e.deleted) return;
+  var list=dayAll(e.date);
+  var i=list.map(function(x){return x.id;}).indexOf(id),j=i+dir;
+  if(j<0||j>=list.length) return;
+  var now=Date.now();
+  commitMany([Object.assign({},list[i],{pos:list[j].pos,updatedAt:now}),
+              Object.assign({},list[j],{pos:list[i].pos,updatedAt:now+1})]);
+}
+
+function snapshot(reason){
+  try{
+    localStorage.setItem(K.events+':'+reason+':'+Date.now(),
+      JSON.stringify({version:V,savedAt:Date.now(),events:S.events}));
+  }catch(e){}
+}
+function doExport(){
+  if(!S.events.length){toast('warn','Нечего сохранять','База пуста');return;}
+  var text=JSON.stringify({app:'shooting-calendar',version:V,exportedAt:new Date().toISOString(),
+    counts:{total:S.events.length,deleted:S.events.filter(function(e){return e.deleted;}).length},
+    events:S.events},null,2);
+  var url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  var a=document.createElement('a');
+  a.href=url;a.download='wedding_backup_'+todayKey()+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},4000);
+  var el=document.createElement('div');
+  el.className='toast info';
+  el.innerHTML='<div class="t"><b>Файл отправлен в загрузки</b>Проверь, что он появился, и перешли себе в облако или закрытый чат.</div>'+
+    '<button class="btn sm" type="button">Файл на месте</button>';
+  el.querySelector('button').addEventListener('click',function(){
+    try{localStorage.setItem(K.backup,String(Date.now()));}catch(e){}
+    clearBanner('backup');drop(el);renderSyncCard();
+    toast('success','Бэкап отмечен','Копия вне браузера — третья точка опоры.');
+  });
+  $('toasts').appendChild(el);
+  setTimeout(function(){drop(el);},12000);
+}
+function doImport(file){
+  var reader=new FileReader();
+  reader.onerror=function(){toast('danger','Файл не прочитан','Текущие данные не тронуты.');};
+  reader.onload=function(ev){
+    var arr;
+    try{arr=parseRaw(String(ev.target.result));}
+    catch(err){toast('danger','Это не база календаря','Файл повреждён или не JSON. Текущие данные не тронуты.');return;}
+    var good=mergeEvents(arr,[]);
+    if(!good.length){toast('warn','В файле нет корректных записей','Проверь формат даты: ГГГГ-ММ-ДД.');return;}
+    snapshot('before-import');
+    var el=document.createElement('div');
+    el.className='toast warn';
+    el.innerHTML='<div class="t"><b>В файле '+good.length+' '+plural(good.length,'запись','записи','записей')+
+      '</b>Объединить с текущей базой? Более свежие версии победят, снимок текущего состояния уже сохранён.</div>'+
+      '<button class="btn sm primary" type="button">Объединить</button>';
+    el.querySelector('button').addEventListener('click',function(){
+      drop(el);
+      S.corrupt=false;clearBanner('corrupt');
+      S.events=mergeEvents(S.events,good);
+      if(!persistEvents()) return;
+      queue(S.events.map(function(e){return e.id;}));
+      scheduleSync();render();
+      toast('success','Восстановление завершено','Активных записей: '+active().length);
+    });
+    $('toasts').appendChild(el);
+    setTimeout(function(){drop(el);},15000);
+  };
+  reader.readAsText(file);
+}
+function wipeLocal(){
+  var el=document.createElement('div');
+  el.className='toast danger';
+  el.innerHTML='<div class="t"><b>Очистить локальную копию?</b>Снимок будет сохранён на устройстве. '+
+    (S.session?'Данные останутся на сервере.':'Сервер не подключён — это единственная копия!')+'</div>'+
+    '<button class="btn sm danger" type="button">Очистить</button>';
+  el.querySelector('button').addEventListener('click',function(){
+    drop(el);snapshot('before-wipe');
+    S.events=[];setPending([]);S.selection={};S.corrupt=false;clearBanner('corrupt');
+    persistEvents();render();
+    toast('info','Локальная копия очищена',S.session?'Нажми «Синхронизировать», чтобы вернуть базу с сервера.':'Снимок остался в памяти устройства.');
+  });
+  $('toasts').appendChild(el);
+  setTimeout(function(){drop(el);},12000);
+}
+
+function loadViews(){
+  try{var a=JSON.parse(localStorage.getItem(K.views));if(Array.isArray(a))return a;}catch(e){}
+  return [
+    {id:'v1',name:'Предстоящие',q:'',city:'',period:'upcoming',sort:'date-asc',showDeleted:false},
+    {id:'v2',name:'Этот месяц',q:'',city:'',period:'month',sort:'date-asc',showDeleted:false},
+    {id:'v3',name:'Недавно изменённые',q:'',city:'',period:'all',sort:'updated',showDeleted:false}
+  ];
+}
+function saveViews(){try{localStorage.setItem(K.views,JSON.stringify(S.views));}catch(e){}}
+function applyView(id){
+  var v=null;S.views.forEach(function(x){if(x.id===id)v=x;});
+  if(!v) return;
+  S.q=v.q;S.city=v.city;S.period=v.period;S.sort=v.sort;S.showDeleted=v.showDeleted;S.activeView=id;
+  S.selection={};syncControls();render();
+}
+function syncControls(){
+  $('q').value=S.q;$('filterCity').value=S.city;$('filterPeriod').value=S.period;
+  $('filterSort').value=S.sort;$('filterDeleted').checked=S.showDeleted;$('density').value=S.density;
+}
+
+function bind(){
+  $('q').addEventListener('input',function(){S.q=this.value;S.activeView=null;render();});
+  $('filterCity').addEventListener('change',function(){S.city=this.value;S.activeView=null;render();});
+  $('filterPeriod').addEventListener('change',function(){S.period=this.value;S.activeView=null;render();});
+  $('filterSort').addEventListener('change',function(){S.sort=this.value;S.activeView=null;render();});
+  $('filterDeleted').addEventListener('change',function(){
+    S.showDeleted=this.checked;S.activeView=null;S.selection={};S.city='';render();});
+  $('density').addEventListener('change',function(){
+    S.density=this.value;document.documentElement.dataset.density=S.density;savePrefs();});
+  $('btnResetFilters').addEventListener('click',function(){
+    S.q='';S.city='';S.period='all';S.sort='date-asc';S.showDeleted=false;S.activeView=null;S.selection={};
+    syncControls();render();toast('info','Фильтры сброшены','Показаны все записи.');});
+  $('viewCalendar').addEventListener('click',function(){S.view='calendar';S.animate=true;savePrefs();render();});
+  $('viewAgenda').addEventListener('click',function(){S.view='agenda';savePrefs();render();});
+
+  $('btnSaveView').addEventListener('click',function(){
+    var i=$('viewNameInput');i.hidden=false;i.value='';i.focus();});
+  $('viewNameInput').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      var n=this.value.trim();if(!n){this.hidden=true;return;}
+      var v={id:uid(),name:n.slice(0,28),q:S.q,city:S.city,period:S.period,sort:S.sort,showDeleted:S.showDeleted};
+      S.views.push(v);S.activeView=v.id;saveViews();this.hidden=true;renderViews();
+      toast('success','Вид сохранён','«'+v.name+'» — один клик к этому набору фильтров.');
+    }
+    if(e.key==='Escape'){this.hidden=true;}
+  });
+  $('viewNameInput').addEventListener('blur',function(){this.hidden=true;});
+  $('viewsRow').addEventListener('click',function(e){
+    var del=e.target.closest('[data-delview]');
+    if(del){
+      var id=del.getAttribute('data-delview');
+      S.views=S.views.filter(function(v){return v.id!==id;});
+      if(S.activeView===id)S.activeView=null;
+      saveViews();renderViews();return;
+    }
+    var chip=e.target.closest('[data-view]');
+    if(chip) applyView(chip.getAttribute('data-view'));
+  });
+  $('viewsRow').addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    var chip=e.target.closest('[data-view]');
+    if(chip){e.preventDefault();applyView(chip.getAttribute('data-view'));}
+  });
+
+  $('prev').addEventListener('click',function(){shiftMonth(-1);});
+  $('next').addEventListener('click',function(){shiftMonth(1);});
+  $('today').addEventListener('click',function(){
+    var t=new Date();S.y=t.getFullYear();S.m=t.getMonth();S.selected=todayKey();S.animate=true;render();});
+
+  $('grid').addEventListener('click',function(e){
+    var add=e.target.closest('[data-add]');
+    if(add){e.stopPropagation();openDrawer(null,add.getAttribute('data-add'));return;}
+    var cell=e.target.closest('.cell');
+    if(!cell||cell.classList.contains('empty'))return;
+    var k=cell.getAttribute('data-date');
+    S.selected=(S.selected===k)?null:k;
+    render();
+    if(S.selected&&window.innerWidth<=1080)
+      setTimeout(function(){$('dayCard').scrollIntoView({behavior:'smooth',block:'start'});},60);
+  });
+  $('grid').addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    var cell=e.target.closest('.cell');
+    if(!cell||cell.classList.contains('empty'))return;
+    e.preventDefault();cell.click();
+  });
+
+  $('dayClose').addEventListener('click',function(){S.selected=null;render();});
+  $('dayAdd').addEventListener('click',function(){openDrawer(null,S.selected);});
+  var evl=$('evlist');
+  evl.addEventListener('click',function(e){
+    if(Date.now()-S.justDragged<260) return;
+    var mv=e.target.closest('[data-move]');
+    if(mv){e.stopPropagation();moveStep(mv.getAttribute('data-move'),+mv.getAttribute('data-dir'));return;}
+    var card=e.target.closest('.ev');
+    if(card) openDrawer(card.getAttribute('data-id'));
+  });
+  var dragId=null;
+  evl.addEventListener('dragstart',function(e){
+    var card=e.target.closest('.ev'); if(!card||card.getAttribute('draggable')==='false')return;
+    dragId=card.getAttribute('data-id');
+    card.classList.add('dragging');
+    try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);}catch(_){}
+  });
+  evl.addEventListener('dragover',function(e){
+    if(!dragId)return;
     e.preventDefault();
-    var date = fDate.value, city = fCity.value.trim(), venue = fVenue.value.trim(), details = fDetails.value.trim();
-    if (!date) { fDate.focus(); return; }
-    if (!city) { fCity.focus(); return; }
-    if (!venue) { fVenue.focus(); return; }
-
-    if (editingId) {
-      for (var i = 0; i < events.length; i++) {
-        if (events[i].id === editingId) {
-          events[i].date = date; events[i].city = city; events[i].venue = venue; events[i].details = details; break;
-        }
+    var card=e.target.closest('.ev');
+    Array.prototype.forEach.call(evl.querySelectorAll('.ev'),function(c){c.classList.remove('over');});
+    if(card&&card.getAttribute('data-id')!==dragId) card.classList.add('over');
+  });
+  evl.addEventListener('drop',function(e){
+    if(!dragId)return;
+    e.preventDefault();
+    var card=e.target.closest('.ev');
+    if(card){
+      var toId=card.getAttribute('data-id');
+      if(toId!==dragId){
+        var r=card.getBoundingClientRect();
+        reorder(S.selected,dragId,toId,e.clientY<r.top+r.height/2);
       }
-    } else {
-      events.push({ id: uid(), date: date, city: city, venue: venue, details: details });
     }
-    saveEvents();
-    
-    // Переключаем календарь на месяц сохраненного события
-    var p = date.split('-'); 
-    viewYear = parseInt(p[0], 10); 
-    viewMonth = parseInt(p[1], 10) - 1; 
-    selectedDate = date;
-    
-    closeModal(); 
-    render();
-    
-    // Прокрутка к панели дня после сохранения
-    setTimeout(function () { 
-      dayPanel.scrollIntoView({ behavior: 'smooth', block: 'center' }); 
-    }, 50);
+    S.justDragged=Date.now();dragId=null;
+    Array.prototype.forEach.call(evl.querySelectorAll('.ev'),function(c){c.classList.remove('over','dragging');});
+  });
+  evl.addEventListener('dragend',function(){
+    S.justDragged=Date.now();dragId=null;
+    Array.prototype.forEach.call(evl.querySelectorAll('.ev'),function(c){c.classList.remove('over','dragging');});
   });
 
-  deleteBtn.addEventListener('click', function () {
-    if (!editingId) return;
-    if (!confirm('Удалить это событие? Действие нельзя отменить.')) return;
-    events = events.filter(function (e) { return e.id !== editingId; });
-    saveEvents(); closeModal(); render();
+  $('list').addEventListener('click',function(e){
+    var nw=e.target.closest('[data-act="new"]'); if(nw){openDrawer(null);return;}
+    var rs=e.target.closest('[data-restore]');
+    if(rs){var rec=byId(rs.getAttribute('data-restore'));if(rec)restore([Object.assign({},rec,{deleted:false})]);return;}
+    if(e.target.closest('[data-sel]'))return;
+    var op=e.target.closest('[data-open]');
+    if(op){openDrawer(op.getAttribute('data-open'));return;}
+    var row=e.target.closest('.row');
+    if(row) openDrawer(row.getAttribute('data-id'));
+  });
+  $('list').addEventListener('change',function(e){
+    var cb=e.target.closest('[data-sel]'); if(!cb)return;
+    var id=cb.getAttribute('data-sel');
+    if(cb.checked) S.selection[id]=true; else delete S.selection[id];
+    renderAgenda();renderBulk();
+  });
+  $('selAll').addEventListener('change',function(){
+    var on=this.checked;S.selection={};
+    if(on) filtered().forEach(function(e){S.selection[e.id]=true;});
+    renderAgenda();renderBulk();
+  });
+  $('bulkClear').addEventListener('click',function(){S.selection={};renderAgenda();renderBulk();});
+  $('bulkDelete').addEventListener('click',function(){
+    var ids=Object.keys(S.selection).filter(function(id){return S.selection[id]&&byId(id);});
+    if(ids.length) softDelete(ids);
+  });
+  $('bulkMove').addEventListener('click',function(){
+    var d=$('bulkDate').value;
+    if(!d||!normEvent({id:'x',date:d})){toast('warn','Нужна дата','Укажи корректную дату переноса');return;}
+    var ids=Object.keys(S.selection).filter(function(id){return S.selection[id]&&byId(id);});
+    if(!ids.length)return;
+    var now=Date.now(),snap=[],recs=[],base=nextPos(d);
+    ids.forEach(function(id,i){
+      var e=byId(id);if(!e)return;
+      snap.push(Object.assign({},e));
+      recs.push(Object.assign({},e,{date:d,pos:base+i*10,updatedAt:now+i}));
+    });
+    S.selection={};
+    if(commitMany(recs)){
+      S.selected=d;var pd=parseKey(d);S.y=pd.getFullYear();S.m=pd.getMonth();
+      render();
+      showUndo(snap,'Перенесено '+recs.length+' '+plural(recs.length,'съёмка','съёмки','съёмок')+' на '+human(d));
+    }
   });
 
-  cancelBtn.addEventListener('click', closeModal);
-  modalOverlay.addEventListener('click', function (e) { if (e.target === modalOverlay) closeModal(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modalOverlay.hidden) closeModal(); });
+  $('btnNew').addEventListener('click',function(){openDrawer(null);});
+  $('drawerClose').addEventListener('click',closeDrawer);
+  $('btnCancel').addEventListener('click',closeDrawer);
+  $('btnSave').addEventListener('click',saveDrawer);
+  $('btnDup').addEventListener('click',duplicate);
+  $('btnDelete').addEventListener('click',function(){if(S.drawerId)softDelete([S.drawerId]);});
+  $('btnRestore').addEventListener('click',function(){
+    var e=byId(S.drawerId); if(!e)return;
+    closeDrawer(); restore([Object.assign({},e,{deleted:false})]);
+  });
+  $('evForm').addEventListener('submit',function(e){e.preventDefault();saveDrawer();});
+  $('evDetails').addEventListener('input',function(){$('charCount').textContent=this.value.length;});
+  $('evDate').addEventListener('change',function(){
+    var k=this.value,evs=k?S.events.filter(function(e){return e.date===k&&!e.deleted&&e.id!==S.drawerId;}):[];
+    if(evs.length) toast('warn','В этот день уже есть съёмка',human(k)+' · '+evs[0].city+'. Проверь накладку.');
+  });
+  $('scrim').addEventListener('click',function(){
+    if(!$('settingsWrap').hidden) closeSettings(); else closeDrawer();
+  });
 
-  function init() {
-    var now = new Date();
-    viewYear = now.getFullYear(); viewMonth = now.getMonth();
-    events = loadEvents();
-    render();
-    checkIncognito();
-    checkBackupReminder();
+  $('btnTheme').addEventListener('click',function(){
+    S.theme=S.theme==='dark'?'paper':'dark';
+    document.documentElement.dataset.theme=S.theme;
+    document.querySelector('meta[name=theme-color]').setAttribute('content',S.theme==='dark'?'#100D0B':'#F2E9DC');
+    savePrefs();renderSeason();
+  });
+  $('btnExport').addEventListener('click',doExport);
+  $('btnSettings').addEventListener('click',openSettings);
+  $('syncPill').addEventListener('click',function(){ if(S.session) sync(); else openSettings(); });
+
+  $('settingsClose').addEventListener('click',closeSettings);
+  $('btnConnect').addEventListener('click',function(){connect($('sbUrl').value,$('sbKey').value);});
+  $('btnDisconnect').addEventListener('click',disconnect);
+  $('btnSignIn').addEventListener('click',function(){signIn(false);});
+  $('btnSignUp').addEventListener('click',function(){signIn(true);});
+  $('btnCopySql').addEventListener('click',function(){
+    var done=function(){toast('success','SQL скопирован','Вставь в Supabase → SQL Editor и выполни один раз.');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(SQL).then(done,function(){fallbackCopy(done);});
+    } else fallbackCopy(done);
+  });
+  $('btnExport2').addEventListener('click',doExport);
+  $('btnImport').addEventListener('click',function(){$('importFile').click();});
+  $('importFile').addEventListener('change',function(){
+    var f=this.files[0];this.value='';if(f)doImport(f);
+  });
+  $('btnWipe').addEventListener('click',wipeLocal);
+  $('sqlBox').textContent=SQL;
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-banner]');
+    if(b){clearBanner(b.getAttribute('data-banner'));return;}
+    var a=e.target.closest('[data-act]');
+    if(!a)return;
+    var act=a.getAttribute('data-act');
+    if(act==='settings')openSettings();
+    else if(act==='export')doExport();
+    else if(act==='sync')sync();
+    else if(act==='mig-up')migrateTransfer();
+    else if(act==='mig-down')migrateServer();
+  });
+
+  document.addEventListener('keydown',function(e){
+    var ae=document.activeElement;
+    var typing=!!ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if(e.key==='Escape'){
+      if(!$('settingsWrap').hidden){closeSettings();return;}
+      if(!$('drawer').hidden){closeDrawer();return;}
+      if(Object.keys(S.selection).length){S.selection={};renderAgenda();renderBulk();return;}
+      if(S.selected){S.selected=null;render();}
+      return;
+    }
+    if(typing)return;
+    if(e.key==='/'){e.preventDefault();$('q').focus();return;}
+    if(e.key==='n'||e.key==='т'){e.preventDefault();openDrawer(null);return;}
+    if(S.view==='calendar'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      e.preventDefault();shiftMonth(e.key==='ArrowLeft'?-1:1);}
+  });
+
+  window.addEventListener('online',function(){clearBanner('offline');sync();});
+  window.addEventListener('offline',function(){
+    setStatus('offline');
+    setBanner('offline','warn','<b>Нет сети.</b> Правки сохраняются на устройство и уйдут на сервер сами, когда связь вернётся.',true);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)return;
+    if(!S.dirty){
+      var raw=readRaw();
+      if(raw){try{S.events=mergeEvents(S.events,parseRaw(raw));render();}catch(e){}}
+    }
+    sync();
+  });
+  window.addEventListener('storage',function(e){
+    if(e.key!==K.events||S.dirty)return;
+    try{S.events=mergeEvents(e.newValue?parseRaw(e.newValue):[],S.events);render();}catch(err){}
+  });
+  window.addEventListener('beforeunload',function(e){
+    if(S.dirty||(S.session&&pending().length)){e.preventDefault();e.returnValue='';}
+  });
+}
+function fallbackCopy(done){
+  var ta=document.createElement('textarea');
+  ta.value=SQL;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(err){toast('warn','Скопируй вручную','Выдели текст SQL и нажми Ctrl+C.');}
+  document.body.removeChild(ta);
+}
+function shiftMonth(d){
+  S.m+=d;
+  if(S.m<0){S.m=11;S.y--;}
+  if(S.m>11){S.m=0;S.y++;}
+  S.selected=null;S.animate=true;render();
+}
+function openSettings(){
+  renderSettings();
+  $('settingsWrap').hidden=false;$('scrim').hidden=false;document.body.classList.add('locked');
+}
+function closeSettings(){
+  $('settingsWrap').hidden=true;
+  if($('drawer').hidden){$('scrim').hidden=true;document.body.classList.remove('locked');}
+}
+function savePrefs(){
+  try{localStorage.setItem(K.prefs,JSON.stringify({theme:S.theme,density:S.density,view:S.view}));}catch(e){}
+}
+function loadPrefs(){
+  try{
+    var p=JSON.parse(localStorage.getItem(K.prefs));
+    if(p){S.theme=p.theme==='paper'?'paper':'dark';S.density=p.density==='compact'?'compact':'cozy';
+      S.view=p.view==='agenda'?'agenda':'calendar';}
+  }catch(e){}
+  document.documentElement.dataset.theme=S.theme;
+  document.documentElement.dataset.density=S.density;
+  document.querySelector('meta[name=theme-color]').setAttribute('content',S.theme==='dark'?'#100D0B':'#F2E9DC');
+}
+
+function seed(){
+  var t=todayKey();
+  var rows=[
+    [-14,'Москва','Дворец бракосочетания №1, ресторан «Прага»','Сбор 13:30, регистрация 14:20, прогулка по Зарядью 15:30, банкет 18:00. Первый танец 20:15, торт 22:00. Второй свет не нужен.'],
+    [-9,'Санкт-Петербург','ЗАГС Адмиралтейского района, лофт «Севкабель»','Выездная регистрация на пирсе 15:00. Ветер сильный — тяжёлый штатив. Банкет 17:30, финал 23:00.'],
+    [-3,'Казань','ЗАГС «Чаша», ресторан «Пир»','Сбор 12:00 у чаши, регистрация 13:00. Прогулка 14:00–16:00, банкет 18:00. Съёмка до 22:00.'],
+    [-1,'Тула','ЗАГС №1, усадьба «Поляна»','Только роспись и прогулка, 3 часа. Банкета нет. Отдать превью за 5 дней.'],
+    [0,'Москва','ЗАГС №4, ресторан «Турандот»','Сбор 11:00, роспись 12:00. Прогулка 13:00–15:00, банкет 17:00. Торт 21:30, финал 23:00.'],
+    [2,'Владимир','ЗАГС Владимирский, ресторан «Русская деревня»','Роспись 14:00. Прогулка у Золотых ворот 15:00. Банкет 17:00, до 22:00. Дорога 3 часа — выезд в 09:00.'],
+    [5,'Москва','Выездная регистрация, усадьба «Архангельское»','Церемония 15:30 в парке. Фуршет 16:30, банкет 19:00. Свет уходит в 17:40 — прогулку ставим до церемонии.'],
+    [8,'Нижний Новгород','ЗАГС Нижегородского района, ресторан «Пяткин»','Сбор 12:30, роспись 13:20. Прогулка по Верхневолжской набережной 14:30. Банкет 18:00.'],
+    [11,'Москва','ЗАГС №2, лофт «Хлебозавод»','Роспись 15:00, фуршет на площадке 17:00. Первый танец 20:00. Договор на 8 часов.'],
+    [11,'Ярославль','ЗАГС Ярославский, ресторан «Иоанн Васильевич»','Роспись 12:00, прогулка на Стрелке 13:00. Возможна накладка с Москвой — уточнить у пары перенос.'],
+    [15,'Сочи','Выездная регистрация, отель «Родина Гранд»','Церемония у моря 16:00, закат 17:20 — снять пару на пирсе. Банкет 19:00, финал 00:00. Перелёт накануне.'],
+    [19,'Екатеринбург','ЗАГС Верх-Исетский, ресторан «Высота 56»','Сбор 13:00, роспись 14:00. Прогулка на смотровой 15:30. Банкет 18:00, торт 21:00.'],
+    [24,'Москва','Дворец бракосочетания №3, ресторан «Кафе Пушкинъ»','Роспись 11:40. Прогулка по Тверскому бульвару 12:30. Банкет 16:00. Съёмка до 21:00, второй фотограф не нужен.'],
+    [31,'Калининград','ЗАГС Калининградский, ресторан «Редюит»','Роспись 14:00, прогулка у Кафедрального собора 15:00. Банкет 18:00. Свет уходит рано — прогулку сжать.'],
+    [44,'Москва','Выездная регистрация, парк «Середнево»','Церемония 15:00, фуршет 16:00, банкет 18:30. Первый танец 20:30. Дым-машина согласована.'],
+    [58,'Санкт-Петербург','Дворец бракосочетания №2, ресторан «Палкин»','Роспись 13:00. Прогулка по Невскому и Дворцовой 14:00. Банкет 17:30, финал 23:30.'],
+    [76,'Москва','ЗАГС №1, ресторан «Савой»','Роспись 12:20, прогулка 13:00, банкет 17:00. Тайминг плотный, портреты пары снять до банкета.'],
+    [104,'Сочи','Выездная регистрация, виноградник «Гай-Кодзор»','Церемония 16:30 среди лоз. Закатная прогулка 18:00. Банкет 19:30. Жара — вода и запасной аккумулятор.']
+  ];
+  var now=Date.now(),pos={};
+  S.events=rows.map(function(r,i){
+    var date=shiftKey(t,r[0]);
+    pos[date]=(pos[date]||0)+10;
+    return normEvent({id:uid()+i,date:date,city:r[1],venue:r[2],details:r[3],
+      pos:pos[date],deleted:false,updatedAt:now-(rows.length-i)*60000});
+  }).filter(Boolean);
+  persistEvents();
+}
+
+function init(){
+  loadPrefs();
+  var t=new Date();S.y=t.getFullYear();S.m=t.getMonth();
+  S.events=loadEvents();
+  var seeded=null;try{seeded=localStorage.getItem(K.seeded);}catch(e){}
+  if(!S.events.length&&!seeded&&!S.corrupt){
+    seed();
+    try{localStorage.setItem(K.seeded,'1');}catch(e){}
+  }
+  S.views=loadViews();
+  S.selected=todayKey();
+  bind();
+  syncControls();
+  render();
+  $('sqlBox').textContent=SQL;
+
+  try{
+    localStorage.setItem('__pc_test','1');localStorage.removeItem('__pc_test');
+  }catch(e){
+    setBanner('nostore','danger','<b>Браузер не даёт сохранять данные.</b> Приватный режим или блокировка хранилища: всё исчезнет при закрытии окна. Работай в обычном окне и делай бэкап.',false);
   }
 
-  init();
+  setBanner('local','info','<b>Локальный режим.</b> База живёт только в этом браузере. Подключи Supabase — появится серверная копия и вход с любого устройства. <button class="btn sm cool" type="button" data-act="settings" style="margin-left:6px">Подключить</button>',true);
+
+  var last=null;try{last=localStorage.getItem(K.backup);}catch(e){}
+  if(S.events.length&&(!last||(Date.now()-(+last))/86400000>7)){
+    setBanner('backup','warn','<b>Давно не было копии вне браузера.</b> Скачай бэкап и перешли себе в облако или закрытый чат. <button class="btn sm" type="button" data-act="export" style="margin-left:6px">Скачать</button>',true);
+  }
+
+  var cfg=null;try{cfg=JSON.parse(localStorage.getItem(K.cfg));}catch(e){}
+  if(cfg&&cfg.url&&cfg.key){ clearBanner('local'); connect(cfg.url,cfg.key,true); }
+  else setStatus('local');
+
+  if(navigator.onLine===false) setStatus('offline');
+  if(navigator.storage&&navigator.storage.persist){ try{navigator.storage.persist();}catch(e){} }
+}
+init();
 })();
 </script>
 </body>
