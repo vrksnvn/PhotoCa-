@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Календарь свадебного фотографа</title>
+<style>
+  :root{
+    --bg:#f6f7f6;
+    --card:#ffffff;
+    --text:#1f2422;
+    --muted:#8b9490;
+    --line:#e6e9e7;
+    --accent:#3f6c5d;
+    --accent-dark:#345a4e;
+    --accent-soft:#e9f1ee;
+    --danger:#c0553f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.modal-open{overflow:hidden;}
+  .app{max-width:960px;margin:0 auto;padding:24px 16px 64px;}
+
+  /* ---------- Шапка ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;margin-bottom:18px;
+  }
+  .topbar h1{
+    margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px;
+  }
+  .topbar h1 span{color:var(--muted);font-weight:500;}
+
+  /* ---------- Кнопки ---------- */
+  .btn{
+    font:inherit;font-size:14px;font-weight:600;
+    border-radius:10px;border:1px solid transparent;
+    padding:9px 16px;cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s,transform .05s;
+    white-space:nowrap;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.primary{background:var(--accent);color:#fff;}
+  .btn.primary:hover{background:var(--accent-dark);}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--text);}
+  .btn.ghost:hover{background:#f2f4f3;}
+  .btn.danger{background:#fff;border-color:#e8cfc9;color:var(--danger);}
+  .btn.danger:hover{background:#fbeeeb;}
+  .btn.small{padding:6px 12px;font-size:13px;border-radius:8px;}
+  .btn[hidden]{display:none;}
+  .icon-btn{
+    width:36px;height:36px;flex:0 0 auto;
+    border-radius:10px;border:1px solid var(--line);background:#fff;
+    cursor:pointer;font-size:18px;line-height:1;color:var(--text);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s;
+  }
+  .icon-btn:hover{background:#f2f4f3;}
+
+  /* ---------- Календарь ---------- */
+  .calendar-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:0 1px 2px rgba(16,24,20,.04);
+  }
+  .cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .month-title{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  }
+  #monthTitle{margin:0;font-size:17px;font-weight:700;}
+
+  .weekdays{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;
+  }
+  .weekdays div{
+    text-align:center;font-size:11px;font-weight:700;color:var(--muted);
+    padding:4px 0;text-transform:uppercase;letter-spacing:.5px;
+  }
+  .weekdays div:nth-child(6),
+  .weekdays div:nth-child(7){color:#c08a7a;}
+
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .day{
+    position:relative;
+    min-height:88px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#fff;
+    padding:6px 7px;
+    display:flex;flex-direction:column;gap:4px;
+    cursor:pointer;overflow:hidden;
+    transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .day.empty{
+    background:transparent;border-color:transparent;
+    cursor:default;pointer-events:none;
+  }
+  .day:hover:not(.empty){border-color:#c8d5cf;box-shadow:0 2px 8px rgba(20,40,32,.06);}
+  .day.weekend{background:#fcfcfb;}
+  .day.busy{background:var(--accent-soft);border-color:#d3e3dd;}
+  .day.today{border-color:var(--accent);}
+  .day.selected{box-shadow:inset 0 0 0 2px var(--accent);border-color:transparent;}
+
+  .day-head{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .day-num{font-size:13px;font-weight:600;}
+  .day.weekend .day-num{color:var(--muted);}
+  .day.today .day-num{
+    background:var(--accent);color:#fff;
+    width:22px;height:22px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;margin:-3px 0 -3px -3px;
+  }
+  .day-badge{
+    font-size:11px;font-weight:700;color:#fff;background:var(--accent);
+    border-radius:20px;min-width:18px;height:18px;padding:0 5px;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .day-chips{display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+  .chip{
+    font-size:11px;line-height:1.55;
+    background:rgba(63,108,93,.12);color:#2c5347;
+    border-radius:5px;padding:0 5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .chip.more{background:transparent;color:var(--muted);padding:0 2px;}
+
+  .day-add{
+    position:absolute;right:4px;bottom:4px;
+    width:22px;height:22px;padding:0;border:none;border-radius:7px;
+    background:rgba(63,108,93,.14);color:var(--accent);
+    font-size:15px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:opacity .15s,background .15s,color .15s;
+  }
+  .day:hover .day-add{opacity:1;}
+  .day-add:hover{background:var(--accent);color:#fff;}
+
+  /* ---------- Панель дня ---------- */
+  .day-panel{
+    margin-top:16px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:0 1px 2px rgba(16,24,20,.04);
+    animation:panelIn .18s ease;
+  }
+  .day-panel[hidden]{display:none;}
+  @keyframes panelIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:8px;margin-bottom:12px;
+  }
+  .panel-head h3{margin:0;font-size:16px;font-weight:700;}
+  .panel-events{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .panel-empty{color:var(--muted);font-size:14px;margin:0 0 14px;}
+  .event-item{
+    display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+    padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;cursor:pointer;transition:border-color .15s,background .15s;
+  }
+  .event-item:hover{border-color:#c8d5cf;background:#fafcfb;}
+  .event-city{font-weight:700;font-size:14px;}
+  .event-venue{font-size:13px;color:#4c5a54;margin-top:1px;}
+  .event-details{
+    font-size:12.5px;color:var(--muted);margin-top:4px;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .event-edit{color:var(--muted);font-size:14px;flex:0 0 auto;}
+
+  /* ---------- Модальное окно ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(20,28,24,.42);
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;
+  }
+  .modal-overlay[hidden]{display:none;}
+  .modal{
+    background:#fff;border-radius:16px;width:100%;max-width:460px;
+    padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.22);
+    max-height:90vh;overflow-y:auto;
+    animation:modalIn .18s ease;
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:none;}}
+  .modal h3{margin:0 0 16px;font-size:17px;font-weight:700;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+  .field label{font-size:13px;font-weight:600;color:#43524b;}
+  .field .req{color:var(--danger);}
+  .field input,.field textarea{
+    font:inherit;font-size:14px;width:100%;
+    padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+    background:#fbfcfb;color:var(--text);
+    transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .field input:focus,.field textarea:focus{
+    outline:none;border-color:var(--accent);background:#fff;
+    box-shadow:0 0 0 3px rgba(63,108,93,.13);
+  }
+  .field textarea{min-height:86px;resize:vertical;}
+  .modal-actions{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .modal-actions .spacer{flex:1;}
+
+  /* ---------- Адаптив ---------- */
+  @media (max-width:640px){
+    .app{padding:14px 10px 48px;}
+    .topbar h1{font-size:17px;}
+    .topbar{gap:10px;}
+    .calendar-card{padding:10px;}
+    .days,.weekdays{gap:4px;}
+    .day{min-height:64px;padding:4px 5px;border-radius:8px;}
+    .day-num{font-size:12px;}
+    .day.today .day-num{width:20px;height:20px;font-size:11px;}
+    .day-badge{font-size:10px;min-width:16px;height:16px;padding:0 4px;}
+    .chip{font-size:10px;padding:0 4px;}
+    .weekdays div{font-size:10px;letter-spacing:.3px;}
+    .day-add{display:none;}
+    .day-panel{padding:12px;}
+    .modal{padding:16px;border-radius:14px;}
+    .modal-actions{flex-wrap:wrap;}
+    .modal-actions .spacer{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <h1>Календарь свадебного фотографа</h1>
+    <button class="btn primary" id="addBtn" type="button">+ Добавить событие</button>
+  </header>
+
+  <section class="calendar-card">
+    <div class="cal-nav">
+      <button class="icon-btn" id="prevBtn" type="button" aria-label="Предыдущий месяц">‹</button>
+      <div class="month-title">
+        <h2 id="monthTitle">—</h2>
+        <button class="btn ghost small" id="todayBtn" type="button">Сегодня</button>
+      </div>
+      <button class="icon-btn" id="nextBtn" type="button" aria-label="Следующий месяц">›</button>
+    </div>
+
+    <div class="weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+
+    <div class="days" id="daysGrid"></div>
+  </section>
+
+  <section class="day-panel" id="dayPanel" hidden>
+    <div class="panel-head">
+      <h3 id="panelTitle"></h3>
+      <button class="icon-btn" id="panelClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="panel-events" id="panelEvents"></div>
+    <button class="btn primary" id="panelAdd" type="button">+ Добавить событие на этот день</button>
+  </section>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Новое событие</h3>
+    <form id="eventForm" novalidate>
+      <div class="field">
+        <label for="fDate">Дата <span class="req">*</span></label>
+        <input type="date" id="fDate" required>
+      </div>
+      <div class="field">
+        <label for="fCity">Город <span class="req">*</span></label>
+        <input type="text" id="fCity" placeholder="Например, Москва" required>
+      </div>
+      <div class="field">
+        <label for="fVenue">ЗАГС / место банкета <span class="req">*</span></label>
+        <input type="text" id="fVenue" placeholder="Например, ЗАГС №1, ресторан «Прага»" required>
+      </div>
+      <div class="field">
+        <label for="fDetails">Детали по свадьбе</label>
+        <textarea id="fDetails" placeholder="Пожелания пары, тайминг, контакты и т.п."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn danger" id="deleteBtn" type="button" hidden>Удалить</button>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="cancelBtn" type="button">Отмена</button>
+        <button class="btn primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ Константы ============ */
+  var STORAGE_KEY = 'photographer_wedding_events';
+
+  var MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+  var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+                    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+  var WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда',
+                  'четверг', 'пятница', 'суббота'];
+
+  /* ============ DOM ============ */
+  var daysGrid     = document.getElementById('daysGrid');
+  var monthTitle   = document.getElementById('monthTitle');
+  var prevBtn      = document.getElementById('prevBtn');
+  var nextBtn      = document.getElementById('nextBtn');
+  var todayBtn     = document.getElementById('todayBtn');
+  var addBtn       = document.getElementById('addBtn');
+
+  var dayPanel     = document.getElementById('dayPanel');
+  var panelTitle   = document.getElementById('panelTitle');
+  var panelEvents  = document.getElementById('panelEvents');
+  var panelClose   = document.getElementById('panelClose');
+  var panelAdd     = document.getElementById('panelAdd');
+
+  var modalOverlay = document.getElementById('modalOverlay');
+  var modalTitle   = document.getElementById('modalTitle');
+  var eventForm    = document.getElementById('eventForm');
+  var fDate        = document.getElementById('fDate');
+  var fCity        = document.getElementById('fCity');
+  var fVenue       = document.getElementById('fVenue');
+  var fDetails     = document.getElementById('fDetails');
+  var deleteBtn    = document.getElementById('deleteBtn');
+  var cancelBtn    = document.getElementById('cancelBtn');
+
+  /* ============ Состояние ============ */
+  var events = [];
+  var viewYear, viewMonth;
+  var selectedDate = null;   // 'YYYY-MM-DD' или null
+  var editingId = null;      // id редактируемого события или null
+
+  /* ============ Утилиты ============ */
+  function pad(n) { return String(n).length < 2 ? '0' + n : String(n); }
+
+  function makeKey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+
+  function todayKey() {
+    var t = new Date();
+    return makeKey(t.getFullYear(), t.getMonth(), t.getDate());
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function plural(n, one, few, many) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+    return many;
+  }
+
+  /* ============ Хранилище ============ */
+  function loadEvents() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var data = JSON.parse(raw);
+      if (!Array.isArray(data)) return [];
+      return data.filter(function (e) {
+        return e && typeof e === 'object' && e.id && typeof e.date === 'string';
+      }).map(function (e) {
+        return {
+          id: String(e.id),
+          date: e.date,
+          city: e.city || '',
+          venue: e.venue || '',
+          details: e.details || ''
+        };
+      });
+    } catch (err) {
+      console.warn('Не удалось загрузить события:', err);
+      return [];
+    }
+  }
+
+  function saveEvents() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    } catch (err) {
+      console.warn('Не удалось сохранить события:', err);
+      alert('Не удалось сохранить данные в браузере (localStorage недоступен).');
+    }
+  }
+
+  /* ============ Рендер календаря ============ */
+  function renderCalendar() {
+    monthTitle.textContent = MONTHS[viewMonth] + ' ' + viewYear;
+
+    var byDate = {};
+    events.forEach(function (e) {
+      if (!byDate[e.date]) byDate[e.date] = [];
+      byDate[e.date].push(e);
+    });
+
+    var firstDay = new Date(viewYear, viewMonth, 1);
+    var offset = (firstDay.getDay() + 6) % 7; // Пн = 0
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var tKey = todayKey();
+
+    var html = '';
+    var i, d;
+
+    for (i = 0; i < offset; i++) {
+      html += '<div class="day empty" aria-hidden="true"></div>';
+    }
+
+    for (d = 1; d <= daysInMonth; d++) {
+      var key = makeKey(viewYear, viewMonth, d);
+      var dayEvents = byDate[key] || [];
+      var dow = new Date(viewYear, viewMonth, d).getDay();
+
+      var cls = 'day';
+      if (dow === 0 || dow === 6) cls += ' weekend';
+      if (key === tKey) cls += ' today';
+      if (key === selectedDate) cls += ' selected';
+      if (dayEvents.length) cls += ' busy';
+
+      var chips = '';
+      var shown = dayEvents.slice(0, 2);
+      for (var j = 0; j < shown.length; j++) {
+        chips += '<span class="chip">' + escapeHtml(shown[j].city) + '</span>';
+      }
+      if (dayEvents.length > 2) {
+        chips += '<span class="chip more">+' + (dayEvents.length - 2) + '</span>';
+      }
+
+      html += '<div class="' + cls + '" data-date="' + key + '" role="button" tabindex="0">' +
+                '<div class="day-head">' +
+                  '<span class="day-num">' + d + '</span>' +
+                  (dayEvents.length ? '<span class="day-badge">' + dayEvents.length + '</span>' : '') +
+                '</div>' +
+                '<div class="day-chips">' + chips + '</div>' +
+                '<button class="day-add" type="button" aria-label="Добавить событие на ' + d + '">+</button>' +
+              '</div>';
+    }
+
+    daysGrid.innerHTML = html;
+  }
+
+  /* ============ Рендер панели дня ============ */
+  function renderPanel() {
+    if (!selectedDate) {
+      dayPanel.hidden = true;
+      return;
+    }
+    dayPanel.hidden = false;
+
+    var parts = selectedDate.split('-');
+    var y = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10);
+    var d = parseInt(parts[2], 10);
+    var dow = new Date(y, m - 1, d).getDay();
+
+    panelTitle.textContent = d + ' ' + MONTHS_GEN[m - 1] + ' ' + y + ', ' + WEEKDAYS[dow];
+
+    var list = events.filter(function (e) { return e.date === selectedDate; });
+
+    if (list.length === 0) {
+      panelEvents.innerHTML = '<p class="panel-empty">На этот день пока нет событий.</p>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      html += '<div class="event-item" data-id="' + escapeHtml(e.id) + '">' +
+                '<div>' +
+                  '<div class="event-city">' + escapeHtml(e.city) + '</div>' +
+                  '<div class="event-venue">' + escapeHtml(e.venue) + '</div>' +
+                  (e.details ? '<div class="event-details">' + escapeHtml(e.details) + '</div>' : '') +
+                '</div>' +
+                '<span class="event-edit" aria-hidden="true">✎</span>' +
+              '</div>';
+    }
+    panelEvents.innerHTML = html;
+  }
+
+  function render() {
+    renderCalendar();
+    renderPanel();
+  }
+
+  /* ============ Модальное окно ============ */
+  function openModal(dateStr, id) {
+    editingId = id || null;
+
+    var ev = null;
+    if (editingId) {
+      for (var i = 0; i < events.length; i++) {
+        if (events[i].id === editingId) { ev = events[i]; break; }
+      }
+      if (!ev) editingId = null;
+    }
+
+    modalTitle.textContent = ev ? 'Редактировать событие' : 'Новое событие';
+    fDate.value = ev ? ev.date : (dateStr || todayKey());
+    fCity.value = ev ? ev.city : '';
+    fVenue.value = ev ? ev.venue : '';
+    fDetails.value = ev ? (ev.details || '') : '';
+    deleteBtn.hidden = !ev;
+
+    modalOverlay.hidden = false;
+    document.body.classList.add('modal-open');
+
+    setTimeout(function () {
+      if (ev) { fCity.focus(); fCity.select(); } else { fCity.focus(); }
+    }, 60);
+  }
+
+  function closeModal() {
+    modalOverlay.hidden = true;
+    document.body.classList.remove('modal-open');
+    editingId = null;
+    eventForm.reset();
+  }
+
+  /* ============ Обработчики: календарь ============ */
+  daysGrid.addEventListener('click', function (e) {
+    var addEl = e.target.closest ? e.target.closest('.day-add') : null;
+    if (addEl) {
+      e.stopPropagation();
+      var cellAdd = addEl.closest('.day');
+      if (cellAdd) openModal(cellAdd.dataset.date, null);
+      return;
+    }
+
+    var cell = e.target.closest ? e.target.closest('.day') : null;
+    if (!cell || cell.classList.contains('empty')) return;
+
+    var key = cell.dataset.date;
+    selectedDate = (selectedDate === key) ? null : key;
+    render();
+
+    if (selectedDate && window.innerWidth < 900) {
+      setTimeout(function () {
+        dayPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 30);
+    }
+  });
+
+  daysGrid.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var cell = e.target.closest ? e.target.closest('.day') : null;
+    if (!cell || cell.classList.contains('empty')) return;
+    e.preventDefault();
+    cell.click();
+  });
+
+  /* ============ Обработчики: панель дня ============ */
+  panelClose.addEventListener('click', function () {
+    selectedDate = null;
+    render();
+  });
+
+  panelAdd.addEventListener('click', function () {
+    if (selectedDate) openModal(selectedDate, null);
+  });
+
+  panelEvents.addEventListener('click', function (e) {
+    var item = e.target.closest ? e.target.closest('.event-item') : null;
+    if (!item) return;
+    openModal(selectedDate, item.dataset.id);
+  });
+
+  /* ============ Обработчики: навигация ============ */
+  function changeMonth(delta) {
+    viewMonth += delta;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    selectedDate = null;
+    render();
+  }
+
+  prevBtn.addEventListener('click', function () { changeMonth(-1); });
+  nextBtn.addEventListener('click', function () { changeMonth(1); });
+
+  todayBtn.addEventListener('click', function () {
+    var t = new Date();
+    viewYear = t.getFullYear();
+    viewMonth = t.getMonth();
+    selectedDate = null;
+    render();
+  });
+
+  addBtn.addEventListener('click', function () {
+    openModal(selectedDate || todayKey(), null);
+  });
+
+  /* ============ Обработчики: форма ============ */
+  eventForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var date = fDate.value;
+    var city = fCity.value.trim();
+    var venue = fVenue.value.trim();
+    var details = fDetails.value.trim();
+
+    if (!date) { fDate.focus(); return; }
+    if (!city) { fCity.focus(); return; }
+    if (!venue) { fVenue.focus(); return; }
+
+    if (editingId) {
+      for (var i = 0; i < events.length; i++) {
+        if (events[i].id === editingId) {
+          events[i].date = date;
+          events[i].city = city;
+          events[i].venue = venue;
+          events[i].details = details;
+          break;
+        }
+      }
+    } else {
+      events.push({
+        id: uid(),
+        date: date,
+        city: city,
+        venue: venue,
+        details: details
+      });
+    }
+
+    saveEvents();
+
+    // Переходим к месяцу сохранённого события и раскрываем день
+    var p = date.split('-');
+    viewYear = parseInt(p[0], 10);
+    viewMonth = parseInt(p[1], 10) - 1;
+    selectedDate = date;
+
+    closeModal();
+    render();
+  });
+
+  deleteBtn.addEventListener('click', function () {
+    if (!editingId) return;
+    if (!confirm('Удалить это событие? Действие нельзя отменить.')) return;
+
+    events = events.filter(function (e) { return e.id !== editingId; });
+    saveEvents();
+
+    closeModal();
+    render();
+  });
+
+  cancelBtn.addEventListener('click', closeModal);
+
+  modalOverlay.addEventListener('click', function (e) {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modalOverlay.hidden) closeModal();
+  });
+
+  /* ============ Инициализация ============ */
+  function init() {
+    var now = new Date();
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth();
+    events = loadEvents();
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
